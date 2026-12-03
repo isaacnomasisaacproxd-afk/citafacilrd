@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserva tu cita | CitaFácilRD</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--ink:#173b31;--muted:#687a70;--brand:#155b46;--brand-h:#104b3a;--lime:#d1ed9b;--bg:#f7f8f4;--line:#dce5dc;--card:#fff;--err:#a4332b;--errbg:#fbecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 16px 56px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6a876c;margin:0}
+h1{font-size:30px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid #e6ede4;border-radius:24px;padding:22px;box-shadow:0 1px 2px rgba(23,59,49,.04)}
+.biz{border-bottom:1px solid #eaf0e8;padding-bottom:14px;margin-bottom:18px}
+.biz b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6a876c}
+.biz span{font-size:19px;font-weight:600}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#345c4a}
+select,input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff;color:var(--ink);width:100%}
+select:focus,input:focus,button:focus-visible{outline:3px solid rgba(21,91,70,.28);outline-offset:1px}
+.info{display:flex;gap:8px;flex-wrap:wrap;background:#f5f8f3;border-radius:12px;padding:10px 12px;font-size:14px;color:#65766b}
+h2{font-size:16px;margin:0}
+.hint{font-size:12px;color:#7c8981;margin:2px 0 8px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:520px){.slots{grid-template-columns:repeat(4,1fr)}}
+.slot{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.slot:hover{border-color:var(--brand)}
+.slot[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.status{font-size:14px;color:var(--muted);padding:6px 0}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--brand-h)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.err{background:var(--errbg);color:var(--err);border-radius:12px;padding:12px 14px;font-size:14px}
+.ok{text-align:center;padding:8px 0}
+.ok .tick{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--lime);color:var(--brand);font-size:28px;margin:0 auto 12px}
+.ok a.btn{display:inline-grid;place-items:center;padding:0 22px;text-decoration:none;margin-top:14px}
+.cfg{font-size:13px;color:var(--err)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Reserva en línea</p>
+  <h1>Elige el mejor momento para ti</h1>
+  <p class="lead">Selecciona tu servicio y profesional, escoge un horario libre y completa tus datos.</p>
+
+  <div class="card" id="app" aria-live="polite">
+    <p class="status" id="loading">Cargando…</p>
+  </div>
+</main>
+
+<script>
+/* ===== CONFIGURACIÓN =====
+   SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY son los mismos valores públicos que usa la app
+   (NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY). Nunca pongas aquí la clave secreta.
+   API_BASE: déjalo vacío si esta página se sirve desde el mismo dominio que la app Next.js
+   (por ejemplo public/reservar.html -> https://tu-dominio/reservar.html). Si la sirves desde otro
+   dominio, la ruta /api/booking tendría que permitir CORS para ese origen. */
+const CONFIG = {
+  SUPABASE_URL: "https://utnteynziiszmiiksdmy.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_3pcSR8OrIjM4L4sfNLf0tw_0mlA2z5-",
+  API_BASE: "",
+  DEFAULT_SLUG: ""            // opcional: slug fijo del negocio; si no, se usa ?negocio=mi-slug
+};
+
+const $app = document.getElementById("app");
+const state = { biz: null, services: [], employees: [], serviceId: "", employeeId: "", date: "", slot: "", key: crypto.randomUUID(), busy: false };
+const slug = (new URLSearchParams(location.search).get("negocio") || CONFIG.DEFAULT_SLUG || "").trim().toLowerCase();
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => n.append(c instanceof Node ? c : document.createTextNode(c)));
+  return n;
+};
+const money = n => new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP", maximumFractionDigits: 2 }).format(n);
+const validTz = tz => { try { new Intl.DateTimeFormat("es-DO", { timeZone: tz }); return true; } catch { return false; } };
+const tz = () => validTz(state.biz?.timezone) ? state.biz.timezone : "America/Santo_Domingo";
+const todayIn = zone => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const fmtTime = iso => new Intl.DateTimeFormat("es-DO", { hour: "numeric", minute: "2-digit", timeZone: tz() }).format(new Date(iso));
+const fmtFull = iso => new Intl.DateTimeFormat("es-DO", { dateStyle: "full", timeStyle: "short", timeZone: tz() }).format(new Date(iso));
+
+/* ===== Supabase (solo lectura pública y RPC de disponibilidad) ===== */
+async function sb(path, init = {}) {
+  const res = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/" + path, {
+    ...init,
+    headers: { apikey: CONFIG.SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json", ...(init.headers || {}) }
+  });
+  if (!res.ok) throw new Error("supabase_" + res.status);
+  return res.json();
+}
+const enc = encodeURIComponent;
+
+async function loadEmployees() {
+  const links = await sb(`employee_services?select=employee_id&business_id=eq.${state.biz.id}&service_id=eq.${state.serviceId}`);
+  const ids = links.map(l => l.employee_id);
+  state.employees = ids.length
+    ? await sb(`employees?select=id,name&business_id=eq.${state.biz.id}&active=eq.true&id=in.(${ids.join(",")})&order=name`)
+    : [];
+  state.employeeId = state.employees[0]?.id || "";
+}
+
+async function loadSlots() {
+  const box = document.getElementById("slots");
+  if (!box) return;
+  state.slot = ""; updateSubmit();
+  if (!state.serviceId || !state.employeeId || !state.date) { box.replaceChildren(el("p", { class: "status" }, "Elige el día para ver los horarios.")); return; }
+  box.replaceChildren(el("p", { class: "status" }, "Consultando disponibilidad…"));
+  const mine = state.serviceId + state.employeeId + state.date;
+  try {
+    const rows = await sb("rpc/get_public_available_slots", { method: "POST", body: JSON.stringify({
+      p_business_slug: state.biz.slug, p_service_id: state.serviceId, p_employee_id: state.employeeId, p_local_date: state.date }) });
+    if (mine !== state.serviceId + state.employeeId + state.date) return;   // llegó tarde: el usuario ya cambió algo
+    if (!rows.length) { box.replaceChildren(el("p", { class: "status" }, "No encontramos horarios disponibles para esta fecha.")); return; }
+    box.replaceChildren(el("div", { class: "slots" }, rows.map(r => el("button", {
+      type: "button", class: "slot", "aria-pressed": "false",
+      onclick: e => {
+        state.slot = r.slot_start;
+        box.querySelectorAll(".slot").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+        updateSubmit();
+      } }, fmtTime(r.slot_start)))));
+  } catch { box.replaceChildren(el("p", { class: "err" }, "No pudimos consultar la disponibilidad. Inténtalo de nuevo.")); }
+}
+
+function updateSubmit() { const b = document.getElementById("submit"); if (b) b.disabled = state.busy || !state.slot; }
+function resetKey() { state.key = crypto.randomUUID(); }
+
+/* ===== Interfaz ===== */
+function render() {
+  const svc = state.services.find(s => s.id === state.serviceId);
+  const svcSel = el("select", { id: "svc", required: true, onchange: async e => {
+    state.serviceId = e.target.value; resetKey(); await loadEmployees(); render(); loadSlots(); } },
+    state.services.map(s => el("option", { value: s.id, selected: s.id === state.serviceId }, `${s.name} · ${money(s.price)}`)));
+  const empSel = el("select", { id: "emp", required: true, onchange: e => { state.employeeId = e.target.value; resetKey(); loadSlots(); } },
+    state.employees.map(p => el("option", { value: p.id, selected: p.id === state.employeeId }, p.name)));
+  const dateIn = el("input", { type: "date", id: "date", "aria-label": "Fecha de la cita", min: todayIn(tz()), value: state.date, required: true,
+    onchange: e => { state.date = e.target.value; resetKey(); loadSlots(); } });
+
+  const form = el("form", { id: "form", onsubmit: submit, novalidate: false },
+    el("label", {}, "Servicio", svcSel),
+    svc ? el("div", { class: "info" }, el("span", {}, `${svc.duration_minutes} minutos`), svc.description ? el("span", {}, "· " + svc.description) : "") : "",
+    el("label", {}, "Profesional", empSel),
+    el("section", { "aria-labelledby": "dt" },
+      el("h2", { id: "dt" }, "Fecha y hora"),
+      el("p", { class: "hint" }, "Hora local del negocio (" + tz().replaceAll("_", " ") + ")"),
+      dateIn, el("div", { id: "slots", style: "margin-top:10px" })),
+    el("label", {}, "Nombre completo", el("input", { name: "customerName", autocomplete: "name", minlength: 2, maxlength: 120, required: true })),
+    el("label", {}, "Teléfono", el("input", { name: "customerPhone", type: "tel", autocomplete: "tel", minlength: 7, maxlength: 40, required: true, placeholder: "809-555-1234" })),
+    el("label", {}, "Correo (opcional)", el("input", { name: "customerEmail", type: "email", autocomplete: "email", maxlength: 254 })),
+    el("div", { id: "msg" }),
+    el("button", { class: "btn", id: "submit", type: "submit", disabled: true }, "Reservar cita"));
+
+  $app.replaceChildren(
+    el("div", { class: "biz" }, el("b", {}, "Reserva en"), el("span", {}, state.biz.name)),
+    state.employees.length ? form : el("div", { style: "display:grid;gap:14px" }, el("label", {}, "Servicio", svcSel),
+      el("p", { class: "status" }, "No hay profesionales disponibles para este servicio. Contacta directamente al negocio.")));
+}
+
+async function submit(e) {
+  e.preventDefault();
+  const msg = document.getElementById("msg");
+  if (!state.slot) { msg.replaceChildren(el("p", { class: "err" }, "Selecciona un horario antes de continuar.")); return; }
+  const f = new FormData(e.currentTarget);
+  state.busy = true; updateSubmit(); msg.replaceChildren();
+  try {
+    const res = await fetch(CONFIG.API_BASE + "/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      businessSlug: state.biz.slug, serviceId: state.serviceId, employeeId: state.employeeId, startsAt: state.slot, idempotencyKey: state.key,
+      customerName: f.get("customerName").trim(), customerPhone: f.get("customerPhone").trim(), customerEmail: f.get("customerEmail").trim() }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.token) { msg.replaceChildren(el("p", { class: "err" }, out.message || "No se pudo completar la reserva.")); if (res.status === 409) loadSlots(); return; }
+    done(out);
+  } catch { msg.replaceChildren(el("p", { class: "err" }, "No pudimos conectar con el servicio de reservas. Revisa tu conexión e inténtalo otra vez.")); }
+  finally { state.busy = false; updateSubmit(); }
+}
+
+function done(out) {
+  const pending = out.status === "pending_payment";
+  $app.replaceChildren(el("div", { class: "ok" },
+    el("div", { class: "tick", "aria-hidden": "true" }, "✓"),
+    el("h2", {}, pending ? "Tu cita está reservada, falta el pago" : "¡Cita confirmada!"),
+    el("p", { class: "lead" }, `${out.businessName || state.biz.name} · ${fmtFull(out.startsAt)}`),
+    el("p", { class: "status" }, pending ? "Abre el enlace para ver los datos de pago y enviar tu comprobante antes de que venza el plazo." : "Guarda el enlace para ver, cambiar o cancelar tu cita."),
+    el("a", { class: "btn", href: CONFIG.API_BASE + "/reserva/" + out.token }, "Ver mi reserva")));
+}
+
+/* ===== Arranque ===== */
+(async function init() {
+  if (CONFIG.SUPABASE_URL.includes("TU-PROYECTO") || CONFIG.SUPABASE_PUBLISHABLE_KEY.includes("TU_CLAVE")) {
+    $app.replaceChildren(el("p", { class: "cfg" }, "Falta configurar SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY al inicio del script de esta página.")); return; }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+    $app.replaceChildren(el("p", { class: "status" }, "Falta el negocio. Abre esta página con ?negocio=el-slug-de-tu-negocio.")); return; }
+  try {
+    const biz = await sb(`businesses?select=id,name,slug,timezone&slug=eq.${enc(slug)}&status=eq.active`);
+    if (!biz.length) { $app.replaceChildren(el("p", { class: "status" }, "Este negocio no está disponible para reservas.")); return; }
+    state.biz = biz[0];
+    document.title = "Reserva tu cita | " + state.biz.name;
+    state.services = await sb(`services?select=id,name,description,price,duration_minutes&business_id=eq.${state.biz.id}&active=eq.true&order=name`);
+    if (!state.services.length) { $app.replaceChildren(el("p", { class: "status" }, "Este negocio todavía no tiene servicios publicados.")); return; }
+    const want = new URLSearchParams(location.search).get("servicio");
+    state.serviceId = (state.services.find(s => s.id === want) || state.services[0]).id;
+    state.date = todayIn(tz());
+    await loadEmployees();
+    render(); loadSlots();
+  } catch { $app.replaceChildren(el("p", { class: "err" }, "No pudimos cargar el negocio. Inténtalo de nuevo en unos minutos.")); }
+})();
+</script>
+</body>
+</html>

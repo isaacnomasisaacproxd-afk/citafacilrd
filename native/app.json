@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "CitaFácilRD",
+    "slug": "citafacilrd",
+    "platforms": ["ios", "android"],
+    "scheme": "citafacilrd",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#f7f8f4",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CitaFácilRD necesita acceso a tus fotos para adjuntar comprobantes de transferencia."
+        }
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.citafacilrd.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.citafacilrd.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#286846",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "runtimeVersion": { "policy": "appVersion" }
+  }
+}
