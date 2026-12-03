@@ -63,7 +63,8 @@ $$;
 revoke all on function public.consume_api_rate_limit(text, text, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_api_rate_limit(text, text, integer, integer) to service_role;
 
--- Impide que se elimine o degrade al último propietario de un negocio.
+-- Impide que una operación concurrente o un administrador elimine/degrade
+-- al último propietario de un negocio. Debe transferirse primero la propiedad.
 create or replace function public.prevent_last_business_owner_removal()
 returns trigger
 language plpgsql
