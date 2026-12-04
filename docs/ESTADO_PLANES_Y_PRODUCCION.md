@@ -33,6 +33,8 @@ Los precios, límites y características se consultan desde `subscription_plans`
 
 ## Correcciones de aplicación y calidad
 
+El workflow `.github/workflows/ci.yml` ejecuta ESLint y TypeScript en pushes y pull requests; la ejecución inicial detectó tres errores que ya fueron corregidos en `main`.
+
 - Configuración de Tailwind/Turbopack y dependencias corregidas.
 - Acción de soporte incorporada.
 - Manejo de errores de PayPal más claro y sin exponer detalles internos al usuario.
