@@ -39,6 +39,7 @@ const NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = {
   "error:plan": { tone: "warn", text: "Ese plan no está disponible para pago." },
   "error:datos": { tone: "warn", text: "Revisa los datos e inténtalo de nuevo." },
   "error:paypal": { tone: "warn", text: "No pudimos completar el pago con PayPal. Si te cobraron, escríbenos con el código de referencia." },
+  "error:paypal_cuenta": { tone: "warn", text: "La cuenta de PayPal que recibe los pagos tiene una restricción. No se realizó el cobro; contacta al equipo de CitaFácilRD." },
   "error:rechazado": { tone: "warn", text: "Recibimos tu pago, pero no pudimos activarlo automáticamente. Escríbenos con el código de referencia." },
   "error:activacion": { tone: "warn", text: "Tu pago se recibió y se activará en unos minutos. Si no ocurre, escríbenos con el código de referencia." },
   "error:pendientes": { tone: "warn", text: "Ya tienes varias transferencias pendientes de verificación." },
