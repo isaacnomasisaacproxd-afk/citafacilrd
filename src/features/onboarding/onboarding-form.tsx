@@ -6,7 +6,6 @@ import { ArrowRight, Check, Store } from "lucide-react";
 import { onboardBusinessAction } from "@/lib/actions/onboarding";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
-import { BUSINESS_CATEGORIES } from "@/lib/business-categories";
 
 const weekdays = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -28,13 +27,7 @@ export function OnboardingForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="businessName" label="Nombre del negocio" placeholder="Ej. Studio Alma" required />
           <TextField name="slug" label="Enlace personalizado" placeholder="studio-alma" hint="citafacilrd.com/tu-enlace" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
-          <div className="grid gap-1.5">
-            <TextField name="category" label="Tipo de servicio" placeholder="Selecciona o escribe una categoría" list="business-category-options" required />
-            <datalist id="business-category-options">
-              {BUSINESS_CATEGORIES.map((category) => <option key={category.name} value={category.name} />)}
-            </datalist>
-            <p className="text-xs leading-5 text-[#7e8c83]">Elige una categoría para que tus clientes puedan encontrar tu negocio.</p>
-          </div>
+          <TextField name="category" label="Tipo de servicio" placeholder="Salón de belleza" required />
           <TextField name="phone" label="Teléfono" placeholder="809 555 0123" type="tel" />
           <TextField name="address" label="Dirección" placeholder="Sector, municipio" className="sm:col-span-2" />
         </div>

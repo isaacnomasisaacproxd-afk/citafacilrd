@@ -12,7 +12,6 @@ import {
   UsersRound,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
-import { BUSINESS_CATEGORIES } from "@/lib/business-categories";
 
 const steps = [
   {
@@ -267,16 +266,6 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="section-eyebrow">Un solo lugar, muchas especialidades</p><h2 className="section-title mt-3">Encuentra negocios por categoría.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-[#6c7d73]">Desde cuidado personal hasta salud y servicios profesionales, descubre los tipos de negocios que pueden recibir reservas en CitaFácilRD.</p></div>
-          <Link href="/negocios" className="inline-flex items-center gap-2 text-sm font-semibold text-[#216a4d] hover:underline">Explorar todos <ArrowRight size={16}/></Link>
-        </div>
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {BUSINESS_CATEGORIES.map((category) => <Link key={category.name} href={`/negocios?categoria=${encodeURIComponent(category.name)}`} className="group rounded-2xl border border-[#e3eae2] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#9cbea0] hover:shadow-md"><span className="grid size-10 place-items-center rounded-xl bg-[#eff5ed] text-xl" aria-hidden="true">{category.icon}</span><h3 className="mt-3 text-sm font-semibold text-[#244d3b] group-hover:text-[#176248]">{category.name}</h3><p className="mt-1 text-xs leading-5 text-[#78867c]">{category.description}</p></Link>)}
         </div>
       </section>
 

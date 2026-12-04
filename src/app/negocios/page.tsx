@@ -5,7 +5,6 @@ import { BrandMark } from "@/components/brand-mark";
 import { ButtonLink } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
-import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_NAMES } from "@/lib/business-categories";
 
 export const metadata: Metadata = {
   title: "Buscar negocios",
@@ -45,7 +44,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
   const { data: businesses } = await query;
 
   const { data: categoryRows } = await supabase.from("businesses").select("category").eq("status", "active").limit(300);
-  const categories = Array.from(new Set([...BUSINESS_CATEGORY_NAMES, ...(categoryRows ?? []).map((row) => (row.category ?? "").trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "es"));
+  const categories = Array.from(new Set((categoryRows ?? []).map((row) => (row.category ?? "").trim()).filter(Boolean))).sort().slice(0, 12);
   const list = businesses ?? [];
 
   return (
@@ -77,28 +76,13 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
           </label>
           <button type="submit" className="button-primary min-h-12 justify-center">Buscar</button>
         </form>
-        <nav className="mt-5 flex flex-wrap gap-2" aria-label="Categorías">
-          <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>Todos</Link>
-          {categories.map((item) => (
-            <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>{item}</Link>
-          ))}
-        </nav>
-        {!term && !category && (
-          <div className="mt-9">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6a876c]">Explora por especialidad</p><h2 className="mt-1 text-xl font-semibold tracking-tight">¿Qué tipo de negocio buscas?</h2></div>
-              <p className="text-xs text-[#78867c]">Categorías disponibles para negocios de RD</p>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {BUSINESS_CATEGORIES.map((item) => (
-                <Link key={item.name} href={`/negocios?categoria=${encodeURIComponent(item.name)}`} className="group rounded-2xl border border-[#e3eae2] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#9cbea0] hover:shadow-md">
-                  <span className="grid size-11 place-items-center rounded-xl bg-[#eff5ed] text-2xl" aria-hidden="true">{item.icon}</span>
-                  <h3 className="mt-3 text-sm font-semibold text-[#244d3b] group-hover:text-[#176248]">{item.name}</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#78867c]">{item.description}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
+        {categories.length > 0 && (
+          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Categorías">
+            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>Todos</Link>
+            {categories.map((item) => (
+              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>{item}</Link>
+            ))}
+          </nav>
         )}
       </section>
 
@@ -106,8 +90,8 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
         <p className="mb-4 text-sm text-[#78867c]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
         {list.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[#d5e0d6] bg-white/60 px-6 py-12 text-center">
-            <p className="font-semibold">{category ? `Todavía no hay negocios registrados en ${category}.` : "No encontramos negocios con esa búsqueda."}</p>
-            <p className="mt-1.5 text-sm text-[#78867c]">{category ? "Puedes explorar otra categoría o registrar tu negocio para aparecer aquí." : "Prueba con otra palabra o quita los filtros."}</p>
+            <p className="font-semibold">No encontramos negocios con esa búsqueda.</p>
+            <p className="mt-1.5 text-sm text-[#78867c]">Prueba con otra palabra o quita los filtros.</p>
             <ButtonLink href="/negocios" variant="secondary" className="mt-5">Ver todos los negocios</ButtonLink>
           </div>
         ) : (
