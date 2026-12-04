@@ -12,7 +12,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const supabase = await createClient();
   const { data } = await supabase.from("businesses").select("name,category,description").eq("slug", slug).eq("status", "active").maybeSingle();
-  return { title: data ? `${data.name} · Reserva en CitaFácilRD` : "Negocio no disponible | CitaFácilRD", description: data?.description ?? `Reserva una cita en ${data?.name ?? "este negocio"}.` };
+  return {
+    title: data ? `${data.name} · Reserva en CitaFácilRD` : "Negocio no disponible | CitaFácilRD",
+    description: data?.description ?? `Reserva una cita en ${data?.name ?? "este negocio"}.`,
+    alternates: { canonical: `/${slug}` },
+    robots: data ? { index: true, follow: true } : { index: false, follow: false },
+  };
 }
 
 export default async function PublicBusinessPage({ params }: { params: Promise<{ slug: string }> }) {
