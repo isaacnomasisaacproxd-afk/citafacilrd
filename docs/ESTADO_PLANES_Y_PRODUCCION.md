@@ -1,11 +1,11 @@
 # Estado de planes y preparación de producción — CitaFácil RD
 
-Última revisión: 2026-12-03
+Última revisión: 2026-12-04
 
-## Matriz de funciones verificada en Supabase
+## Funciones de planes
 
 | Función | Gratis | Básico | Pro | Premium |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | Profesionales activos | 1 | 2 | 5 | Ilimitados |
 | Citas por mes | 50 | 150 | 500 | Ilimitadas |
 | Depósitos | No | Sí | Sí | Sí |
@@ -15,43 +15,81 @@
 | Reportes CSV de 90 días | No | No | No | Sí |
 | Soporte prioritario | No | No | No | Sí |
 
-Los valores de precios y límites se consultan desde `subscription_plans`; no se deben duplicar como valores fijos en el frontend. La función `business_plan` determina el plan efectivo y aplica Gratis cuando una suscripción pagada supera su período de gracia.
+Los precios, límites y características se consultan desde `subscription_plans` y la función `business_plan`; no duplicar importes ni límites comerciales en el frontend.
 
-## Implementación presente en el código
+## Infraestructura comprobada
 
-- Límites de profesionales y citas aplicados en triggers de PostgreSQL.
-- Depósitos deshabilitados automáticamente cuando el plan efectivo no incluye la función.
-- Recordatorios programados únicamente para Pro y Premium.
-- Estadísticas disponibles para Pro y Premium; Premium consulta 90 días y descarga CSV.
-- Soporte con solicitudes y prioridad determinada por la función `priority_support`.
-- Worker de notificaciones por correo protegido con `CRON_SECRET`, Resend y reclamación concurrente mediante `claim_notifications`.
-- Configuración de cron cada cinco minutos mediante `pg_cron` + `pg_net` y secretos guardados en Supabase Vault.
+- Repositorio: `isaacnomasisaacproxd-afk/citafacilrd`, rama `main`.
+- Aplicación Next.js 16.4.6 con React 19 y Tailwind 4.
+- Proyecto Vercel `citafacilrd`, conectado a GitHub.
+- Supabase `utnteynziiszmiiksdmy`, estado activo y saludable.
+- Vercel tiene asociados `citafacilrd.com` y `www.citafacilrd.com`; ambos aparecen verificados dentro del proyecto.
+- `RATE_LIMIT_SECRET` y `CRON_SECRET` están configurados como variables privadas de producción.
+- Los secretos `citafacil_cron_secret` y `citafacil_site_url` están guardados en Supabase Vault. No copiar ni imprimir sus valores.
+- Las migraciones de endurecimiento y el rate limiting distribuido están aplicados.
+- Tareas de mantenimiento activas: liberar reservas pendientes vencidas cada minuto y limpiar límites vencidos diariamente.
+- La ruta de notificaciones exige autorización; una petición sin secreto responde 401.
+- Sitemap, robots.txt y cabeceras de seguridad están implementados.
 
-## Cambios y verificaciones de esta revisión
+## Correcciones de aplicación y calidad
 
-- Se confirmó que los cuatro planes están activos en la base de datos y que sus flags coinciden con la matriz anterior.
-- Se confirmó que `pg_cron`, `pg_net` y `supabase_vault` están instalados.
-- Se corrigió el agrupamiento de estadísticas para usar el día calendario de la zona horaria del negocio.
-- Se amplió el gráfico de Premium a 90 días; Pro mantiene 30 días.
-- Se confirmó que existe el esquema de solicitudes de soporte en las migraciones del proyecto.
+- Configuración de Tailwind/Turbopack y dependencias corregidas.
+- Acción de soporte incorporada.
+- Manejo de errores de PayPal más claro y sin exponer detalles internos al usuario.
+- Envío de notificaciones con clave de idempotencia para reducir duplicados.
+- Páginas públicas con metadatos, canonical y reglas de indexación.
+- CI de GitHub agregado para ejecutar ESLint y TypeScript en pushes y pull requests.
+- Se corrigieron tres errores de ESLint detectados en estadísticas y cuenta. La primera ejecución de CI corresponde al commit anterior a esas correcciones y falló por esos tres errores; hace falta una nueva ejecución para certificar el estado actual.
 
-## Pendiente antes de producción
+## Pendientes externos antes de activar producción comercial
 
-1. Subir el contenido extraído del ZIP a la raíz del repositorio GitHub. El repositorio conectado actualmente solo contiene ZIP y migraciones; no contiene `package.json`, `src/` ni `public/` en la raíz, por lo que Vercel todavía no puede construir la aplicación desde `main`.
-2. Crear o vincular el proyecto Vercel al repositorio una vez que el código esté en la raíz.
-3. Configurar en Vercel `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RATE_LIMIT_SECRET`, las variables PayPal que correspondan y `NEXT_PUBLIC_SITE_URL`.
-4. Verificar el dominio remitente en Resend y configurar `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en Vercel.
-5. Definir `CRON_SECRET` en Vercel y guardar el mismo valor junto con la URL pública en Supabase Vault (`citafacil_cron_secret`, `citafacil_site_url`).
-6. Ejecutar `db/ops/96_dispatch_notifications.sql` después de desplegar el endpoint y comprobar el job `citafacil-notification-worker`.
-7. Ejecutar instalación limpia, lint, TypeScript, build, pruebas de flujos de reserva/pago y una prueba real de correo antes de habilitar producción.
-8. Activar la protección de contraseñas filtradas en la configuración de Supabase Auth.
+### DNS en Namecheap
 
-## Hallazgos de seguridad que requieren revisión contextual
+En Namecheap > Domain List > Manage > Advanced DNS, configurar los registros que Vercel y Resend han solicitado. No eliminar registros de correo existentes sin comprobarlos.
 
-El linter de Supabase señala funciones `SECURITY DEFINER` expuestas a `anon` o `authenticated`. Algunas son intencionales (por ejemplo, consulta pública de horarios o helpers usados por RLS). No se revocan permisos en bloque porque podría romper reservas públicas o controles de acceso. Cada función debe revisarse por su comprobación de identidad y permisos antes de cambiar ACL.
+**Vercel**
+- Apex `@`: A a `216.198.79.1`.
+- Apex `@`: A a `64.29.17.1`.
+- `www`: CNAME a `7f524be6e09ccb51.vercel-dns-017.com`.
 
-El linter también informa que la protección de contraseñas filtradas está desactivada. Esta opción debe activarse en Auth; no se modifica mediante SQL porque no es una preferencia de PostgreSQL.
+**Resend**
+- TXT `resend._domainkey`: valor DKIM mostrado en el panel de Resend para `citafacilrd.com`.
+- MX `send`: `feedback-smtp.us-east-1.amazonses.com`, prioridad 10.
+- TXT `send`: `v=spf1 include:amazonses.com ~all`.
+- CNAME `rsend`: `send.forge.rmta.net`.
+
+La zona DNS consultada todavía no tenía registros y Vercel la reportó mal configurada. El dominio puede figurar verificado en el proyecto y aun así no resolver correctamente hasta que Namecheap publique los registros.
+
+### Correo transaccional
+
+- El dominio de Resend está creado, pero sigue `not_started` hasta publicar y verificar DNS.
+- Falta crear `RESEND_API_KEY` con permisos de envío restringidos al dominio.
+- Falta configurar `RESEND_FROM_EMAIL` con un remitente del dominio verificado.
+- El worker de notificaciones todavía no está programado; no se activa hasta que Resend pueda enviar correo. La cola permanece disponible y protegida.
+
+### Pagos
+
+- PayPal devuelve `PAYEE_ACCOUNT_RESTRICTED` para la cuenta receptora. El titular debe resolver la restricción desde PayPal Business; no se puede reparar desde código.
+- Después hay que probar compra, retorno, captura, webhook verificado e idempotencia en Sandbox antes de activar cobros reales.
+
+### Seguridad de Supabase
+
+El asesor de Supabase mantiene estas advertencias:
+- Protección contra contraseñas filtradas desactivada; activar desde Auth > Security/Password settings.
+- Funciones `SECURITY DEFINER` expuestas a `anon` o `authenticated`. Revisar función por función; algunas verifican identidad y se necesitan para RLS, creación de negocios y consulta pública de horarios. No revocar permisos en bloque.
+- `pg_net` está en el esquema `public`; no moverlo sin comprobar primero la referencia `net.http_post` y las tareas programadas.
+
+## Pruebas funcionales aún necesarias
+
+1. Registro, confirmación de correo, recuperación y callback de Auth.
+2. Onboarding, aprobación y permisos de propietario/administrador.
+3. Crear, confirmar, cancelar y reprogramar reservas con dos clientes intentando el mismo horario.
+4. Cargar y revisar comprobantes de transferencia.
+5. Pagos PayPal Sandbox, captura y webhook.
+6. Correos de confirmación, cancelación, reprogramación y recordatorios.
+7. Acceso multi-negocio, roles y pruebas de RLS con cuentas distintas.
+8. Pruebas en móvil Android y distintos tamaños de pantalla.
 
 ## Estado honesto
 
-El código está preparado en este paquete, pero aún no se considera desplegado ni listo para producción. La instalación de dependencias y las pruebas completas deben ejecutarse en un entorno con acceso al registro npm y con las variables de entorno reales. La programación de correos no queda activa hasta completar los pasos anteriores.
+La aplicación compila en Vercel y las rutas públicas principales responden. Esto no demuestra todavía que todos los flujos de negocio estén completos. El lanzamiento comercial queda condicionado a DNS, correo verificado, PayPal habilitado y pruebas funcionales de extremo a extremo.
