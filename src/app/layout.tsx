@@ -5,7 +5,6 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://citafacilrd.com"),
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,
