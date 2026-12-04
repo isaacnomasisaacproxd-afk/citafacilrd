@@ -6,6 +6,7 @@ import { getCurrentBusiness } from "@/features/dashboard/business-context";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { LooseRpc } from "@/lib/billing/finalize";
 import { formatDop } from "@/lib/format";
+import { getCurrentTimeMs } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function StatisticsPage() {
 
   // Recupera una ventana completa sin depender de la zona horaria UTC del servidor.
   const days = advancedEnabled ? 90 : 30;
-  const from = new Date(Date.now() - (days + 2) * 24 * 60 * 60 * 1000);
+  const from = new Date(getCurrentTimeMs() - (days + 2) * 24 * 60 * 60 * 1000);
   const { data } = await supabase.from("appointments")
     .select("id,service_name,service_price,starts_at,status")
     .eq("business_id", business.id).gte("starts_at", from.toISOString())
@@ -60,7 +61,7 @@ export default async function StatisticsPage() {
   const rate = total ? Math.round(completed.length/total*100) : 0;
 
   return <div className="grid gap-6">
-    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="section-eyebrow">Rendimiento</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Estadísticas</h1><p className="mt-2 text-sm text-[#78867c]">Datos reales de {business.name} · últimos {advancedEnabled ? "90" : "30"} días</p></div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#edf4ea] px-3 py-1.5 text-xs font-semibold text-[#356448]">{plan?.plan_name ?? "Tu plan"}</span>{advancedEnabled && <a href="/api/reports/appointments" className="rounded-full border border-[#d8e3d9] bg-white px-3 py-1.5 text-xs font-semibold text-[#286846] hover:bg-[#f3f7f1]">Descargar reporte CSV</a>}</div></div>
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="section-eyebrow">Rendimiento</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Estadísticas</h1><p className="mt-2 text-sm text-[#78867c]">Datos reales de {business.name} · últimos {advancedEnabled ? "90" : "30"} días</p></div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#edf4ea] px-3 py-1.5 text-xs font-semibold text-[#356448]">{plan?.plan_name ?? "Tu plan"}</span>{advancedEnabled && <Link href="/api/reports/appointments" prefetch={false} className="rounded-full border border-[#d8e3d9] bg-white px-3 py-1.5 text-xs font-semibold text-[#286846] hover:bg-[#f3f7f1]">Descargar reporte CSV</Link>}</div></div>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric title="Ingresos completados" value={formatDop(revenue)} note="Solo citas completadas" icon={<CircleDollarSign size={18}/>} />
       <Metric title="Citas recibidas" value={String(total)} note="En el período seleccionado" icon={<CalendarDays size={18}/>} />
