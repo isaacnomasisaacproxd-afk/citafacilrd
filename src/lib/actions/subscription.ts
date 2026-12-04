@@ -53,8 +53,12 @@ export async function startPaypalCheckoutAction(formData: FormData): Promise<voi
     if (error instanceof AuthorizationError) failure = "permiso";
     else if (error instanceof Error && error.message === "paypal_no_configurado") failure = "config";
     else {
-      code = error instanceof Error ? error.message : "desconocido";
-      console.error("paypal_checkout_error", code);
+      const detail = error instanceof Error ? error.message : "desconocido";
+      if (detail.includes("PAYEE_ACCOUNT_RESTRICTED")) {
+        failure = "paypal_cuenta";
+      }
+      code = crypto.randomUUID().slice(0, 8).toUpperCase();
+      console.error("paypal_checkout_error", { reference: code, detail });
     }
   }
   if (!approveUrl) redirect(`${back}?error=${failure}${code ? `&ref=${encodeURIComponent(code.slice(0, 80))}` : ""}`);
