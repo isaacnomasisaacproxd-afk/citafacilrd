@@ -94,4 +94,6 @@ El asesor de Supabase mantiene estas advertencias:
 
 ## Estado honesto
 
+El pipeline CI también publica el resumen de auditoría de dependencias para identificar y priorizar avisos de seguridad del árbol npm.
+
 La aplicación compila en Vercel y las rutas públicas principales responden. Esto no demuestra todavía que todos los flujos de negocio estén completos. El lanzamiento comercial queda condicionado a DNS, correo verificado, PayPal habilitado y pruebas funcionales de extremo a extremo.
