@@ -22,6 +22,7 @@ const NOTICES: Record<string, string> = {
   "error:permiso": "Solo el propietario o administrador del negocio puede elegir el plan.",
   "error:plan": "Ese plan no está disponible para pago.",
   "error:paypal": "No pudimos iniciar el pago con PayPal. Inténtalo de nuevo en unos minutos.",
+  "error:paypal_cuenta": "La cuenta de PayPal que recibe los pagos tiene una restricción. No se realizó el cobro; contacta al equipo de CitaFácilRD.",
   "pago:cancelado": "Cancelaste el pago en PayPal. No se hizo ningún cobro.",
 };
 
