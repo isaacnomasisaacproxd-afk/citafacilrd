@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { isValidTimezone } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentTimeMs } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 export const dynamic = "force-dynamic";
@@ -71,7 +72,7 @@ export default async function AccountPage() {
     rows = [];
   }
 
-  const now = Date.now();
+  const now = getCurrentTimeMs();
   const active = (row: Row) => row.status === "pending_payment" || row.status === "confirmed";
   const upcoming = rows.filter((row) => active(row) && new Date(row.starts_at).getTime() >= now).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const past = rows.filter((row) => !upcoming.includes(row));
