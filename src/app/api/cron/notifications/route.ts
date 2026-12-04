@@ -93,7 +93,11 @@ export async function GET(request: Request) {
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `citafacil-notification-${item.id}`,
+        },
         body: JSON.stringify({ from, to: [item.recipient], subject: content.subject, html: content.html }),
         cache: "no-store",
       });
