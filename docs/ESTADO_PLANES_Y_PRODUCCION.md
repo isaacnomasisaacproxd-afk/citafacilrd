@@ -33,6 +33,8 @@ Los precios, límites y características se consultan desde `subscription_plans`
 
 ## Correcciones de aplicación y calidad
 
+La dependencia transitiva vulnerable `cross-spawn` está fijada en `7.1.2` mediante `overrides` y lockfile; la auditoría de CI debe confirmar cero vulnerabilidades.
+
 El workflow `.github/workflows/ci.yml` ejecuta ESLint y TypeScript en pushes y pull requests; la ejecución inicial detectó tres errores que ya fueron corregidos en `main`.
 
 - Configuración de Tailwind/Turbopack y dependencias corregidas.
