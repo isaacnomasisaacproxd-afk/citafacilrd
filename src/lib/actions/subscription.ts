@@ -54,6 +54,8 @@ export async function startPaypalCheckoutAction(formData: FormData): Promise<voi
     else if (error instanceof Error && error.message === "paypal_no_configurado") failure = "config";
     else {
       const detail = error instanceof Error ? error.message : "desconocido";
+      if (detail.includes("paypal_auth_401:invalid_client")) failure = "paypal_credenciales";
+      else if (detail.includes("paypal_entorno_invalido")) failure = "paypal_entorno";
       if (detail.includes("PAYEE_ACCOUNT_RESTRICTED")) {
         failure = "paypal_cuenta";
       }

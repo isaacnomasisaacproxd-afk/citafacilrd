@@ -1,11 +1,14 @@
 import "server-only";
 
 function baseUrl(): string {
-  return process.env.PAYPAL_ENV === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+  const environment = (process.env.PAYPAL_ENV || "live").trim().toLowerCase();
+  if (environment === "sandbox") return "https://api-m.sandbox.paypal.com";
+  if (environment === "live") return "https://api-m.paypal.com";
+  throw new Error("paypal_entorno_invalido");
 }
 
 export function paypalConfigured(): boolean {
-  return Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
+  return Boolean(process.env.PAYPAL_CLIENT_ID?.trim() && process.env.PAYPAL_CLIENT_SECRET?.trim());
 }
 
 export type PaypalCaptureData = {
@@ -38,8 +41,8 @@ function failure(prefix: string, status: number, text: string): Error {
 }
 
 async function getAccessToken(): Promise<string> {
-  const clientId = process.env.PAYPAL_CLIENT_ID;
-  const secret = process.env.PAYPAL_CLIENT_SECRET;
+  const clientId = process.env.PAYPAL_CLIENT_ID?.trim();
+  const secret = process.env.PAYPAL_CLIENT_SECRET?.trim();
   if (!clientId || !secret) throw new Error("paypal_no_configurado");
   const basic = Buffer.from(`${clientId}:${secret}`).toString("base64");
   const res = await fetch(`${baseUrl()}/v1/oauth2/token`, {
