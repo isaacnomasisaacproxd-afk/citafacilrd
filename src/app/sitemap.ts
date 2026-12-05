@@ -12,6 +12,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/dmca`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 
+  // Preview environments may intentionally omit privileged database credentials.
+  // Keep the static sitemap available without throwing during build-time generation.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) {
+    return staticPages;
+  }
+
   try {
     const supabase = createAdminClient();
     const { data: businesses, error } = await supabase
@@ -34,7 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [...staticPages, ...businessPages];
   } catch (error) {
-    console.error("[sitemap] Could not load public business pages:", error);
+    const message = error instanceof Error ? error.message : "unknown_error";
+    console.warn("[sitemap] Dynamic business URLs unavailable; using static pages.", message);
     return staticPages;
   }
 }
