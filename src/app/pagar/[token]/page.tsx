@@ -22,11 +22,9 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
   try {
     const admin = createAdminClient();
     const tokenHash = createHash("sha256").update(token.toLowerCase()).digest("hex");
-    const { data: linkData } = await admin.from("appointment_payment_links")
-      .select("appointment_id,business_id,expires_at,revoked_at")
-      .eq("token_hash", tokenHash)
-      .maybeSingle();
-    link = linkData;
+    const { data: linkRows } = await admin.rpc("get_appointment_payment_link", { p_token_hash: tokenHash });
+    link = linkRows?.[0] ?? null;
+
     if (link && !link.revoked_at && new Date(link.expires_at).getTime() > Date.now()) {
       const [appointmentResult, businessResult, settingsResult] = await Promise.all([
         admin.from("appointments").select("id,business_id,service_name,service_price,deposit_required,starts_at,status")
@@ -69,7 +67,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
       <div className="mt-6 rounded-2xl border border-[#dce8d8] p-5">
         <p className="text-sm font-medium text-[#77857c]">Monto pendiente</p>
         <p className="mt-1 text-3xl font-bold text-[#173d31]">{new Intl.NumberFormat("es-DO",{style:"currency",currency:"DOP"}).format(amountDue)}</p>
-        {paidAmount > 0 && <p className="mt-1 text-xs text-[#77857c]">Pagos verificados: {new Intl.NumberFormat("es-DO",{style:"currency",currency:"DOP"}).format(paidAmount)}</p>}
+        {paidAmount > 0 && <p className="mt-1 text-xs text-[#77857c]">Pagos netos verificados: {new Intl.NumberFormat("es-DO",{style:"currency",currency:"DOP"}).format(paidAmount)}</p>}
       </div>
       {amountDue <= 0 ? <p className="mt-5 rounded-xl bg-[#edf6e9] p-4 text-sm font-medium text-[#286846]">No hay balance pendiente registrado. Contacta al negocio si necesitas confirmar algún detalle.</p> : <div className="mt-6 grid gap-4">
         {settings?.accepts_transfer && <section className="rounded-2xl border border-[#e3eae2] p-4"><h2 className="font-semibold text-[#294a37]">Transferencia bancaria</h2>{settings.bank_instructions ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#52675a]">{settings.bank_instructions}</p> : <p className="mt-2 text-sm text-[#77857c]">Contacta al negocio para recibir los datos bancarios.</p>}</section>}
