@@ -13,6 +13,10 @@ export type PaypalCaptureData = {
   status?: string;
   custom_id?: string;
   amount?: { currency_code?: string; value?: string };
+  seller_receivable_breakdown?: {
+    paypal_fee?: { currency_code?: string; value?: string };
+    net_amount?: { currency_code?: string; value?: string };
+  };
 };
 
 export type PaypalOrder = {
