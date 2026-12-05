@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeNativeManager } from "@/lib/native-api-auth";
+import { enforceApiRateLimit } from "@/lib/security/rate-limit";
+import { readBoundedJson, invalidJsonResponse } from "@/lib/security/request-body";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("appointment_status"), businessId: z.uuid(), appointmentId: z.uuid(), status: z.enum(["confirmed", "cancelled", "completed", "no_show"]) }),
@@ -8,7 +10,11 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(request: Request) {
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const rateLimit = await enforceApiRateLimit(request, "native_manager", 60, 5 * 60);
+  if (rateLimit) return rateLimit;
+  const body = await readBoundedJson(request, 8 * 1024);
+  if (!body.ok) return invalidJsonResponse(body.status);
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return NextResponse.json({ message: "La solicitud no es válida." }, { status: 400 });
   const access = await authorizeNativeManager(request, parsed.data.businessId);
   if ("response" in access) return access.response;
