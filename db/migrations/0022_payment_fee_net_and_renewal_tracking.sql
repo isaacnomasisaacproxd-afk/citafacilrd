@@ -102,9 +102,9 @@ begin
   );
 
   if p_provider='paypal' and p_currency='USD' then
-    if v_fee_text ~ '^[0-9]+(\\.[0-9]{1,2})?$' then
+    if v_fee_text ~ '^[0-9]+([.][0-9]{1,2})?$' then
       v_fee:=round(v_fee_text::numeric,2);
-      v_net:=case when v_net_text ~ '^[0-9]+(\\.[0-9]{1,2})?$'
+      v_net:=case when v_net_text ~ '^[0-9]+([.][0-9]{1,2})?$'
                   then round(v_net_text::numeric,2)
                   else round(p_amount-v_fee,2) end;
       v_fee_source:='provider_reported';
