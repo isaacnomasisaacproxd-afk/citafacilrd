@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticateNativeRequest } from "@/lib/native-api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { enforceApiRateLimit } from "@/lib/security/rate-limit";
+import { readBoundedJson, invalidJsonResponse } from "@/lib/security/request-body";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120), slug: z.string().trim().toLowerCase().min(3).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -12,9 +14,13 @@ const schema = z.object({
 }).refine((data) => data.endTime > data.startTime, { path: ["endTime"], message: "La hora de cierre debe ser posterior." });
 
 export async function POST(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request, "native_onboarding", 5, 60 * 60);
+  if (rateLimit) return rateLimit;
   const authenticated = await authenticateNativeRequest(request);
   if (!authenticated) return NextResponse.json({ message: "Inicia sesión para continuar." }, { status: 401 });
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await readBoundedJson(request, 16 * 1024);
+  if (!body.ok) return invalidJsonResponse(body.status);
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.message ?? "Revisa los datos del negocio." }, { status: 400 });
 
   try {

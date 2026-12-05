@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { enforceApiRateLimit } from "@/lib/security/rate-limit";
+import { readBoundedJson, invalidJsonResponse } from "@/lib/security/request-body";
 
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers);
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
     z.object({ action: z.literal("cancel"), token: tokenSchema }),
     z.object({ action: z.literal("reschedule"), token: tokenSchema, newStart: z.iso.datetime({ offset: true }), employeeId: z.uuid() }),
   ]);
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await readBoundedJson(request, 8 * 1024);
+  if (!body.ok) return invalidJsonResponse(body.status);
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return privateJson({ message: "Revisa los datos enviados." }, { status: 400 });
   try {
     const admin = createAdminClient();
