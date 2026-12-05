@@ -11,7 +11,8 @@ const navItems = [
   { href: "/app/horarios", label: "Horarios", icon: CalendarDays },
   { href: "/app/configuracion", label: "Configuración", icon: Settings2 },
   { href: "/app/pagos", label: "Pagos", icon: CreditCard },
-  { href: "/app/suscripcion", label: "Suscripción", icon: Sparkles },\n  { href: "/app/feedback", label: "Feedback", icon: MessageSquareHeart },
+  { href: "/app/suscripcion", label: "Suscripción", icon: Sparkles },
+  { href: "/app/feedback", label: "Feedback", icon: MessageSquareHeart },
   { href: "/negocios", label: "Explorar negocios", icon: Search },
 ];
 
