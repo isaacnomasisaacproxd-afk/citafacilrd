@@ -17,7 +17,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
   let appointment: { id: string; business_id: string; service_name: string; service_price: number; deposit_required: number; starts_at: string; status: string } | null = null;
   let business: { name: string; slug: string; address: string | null; phone: string | null; timezone: string } | null = null;
   let settings: { accepts_cash: boolean; accepts_transfer: boolean; bank_instructions: string | null } | null = null;
-  let payments: { amount: number }[] = [];
+  let payments: { amount: number; kind: string }[] = [];
 
   try {
     const admin = createAdminClient();
@@ -38,7 +38,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
       business = businessResult.data;
       settings = settingsResult.data;
       if (appointment) {
-        const { data } = await admin.from("payments").select("amount")
+        const { data } = await admin.from("payments").select("amount,kind")
           .eq("appointment_id", appointment.id).eq("status", "verified");
         payments = data ?? [];
       }
@@ -50,7 +50,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
   if (!link || link.revoked_at || new Date(link.expires_at).getTime() <= Date.now() || !appointment || !business) notFound();
   if (!["pending_payment", "confirmed"].includes(appointment.status)) notFound();
 
-  const paidAmount = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const paidAmount = payments.reduce((sum, payment) => sum + (payment.kind === "refund" ? -Number(payment.amount) : Number(payment.amount)), 0);
   const target = appointment.status === "pending_payment" ? Number(appointment.deposit_required) : Number(appointment.service_price);
   const amountDue = Math.max(0, target - paidAmount);
 
