@@ -921,10 +921,15 @@ export type Database = {
           months: number
           plan_id: string
           provider: string
+          provider_fee: number | null
           provider_ref: string | null
           reference: string | null
           reported_by: string | null
           status: string
+          fee_source: string
+          net_amount: number | null
+          period_start: string | null
+          period_end: string | null
           updated_at: string
           verified_at: string | null
           verified_by: string | null
@@ -940,10 +945,15 @@ export type Database = {
           months: number
           plan_id: string
           provider?: string
+          provider_fee?: number | null
           provider_ref?: string | null
           reference?: string | null
           reported_by?: string | null
           status?: string
+          fee_source?: string
+          net_amount?: number | null
+          period_start?: string | null
+          period_end?: string | null
           updated_at?: string
           verified_at?: string | null
           verified_by?: string | null
