@@ -1,21 +1,45 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Store } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, Store } from "lucide-react";
 import { onboardBusinessAction } from "@/lib/actions/onboarding";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 
 const weekdays = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
+function makeSlug(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\//g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
 export function OnboardingForm() {
   const [state, action, pending] = useActionState(onboardBusinessAction, { status: "idle" as const, message: "" });
   const router = useRouter();
+  const [businessName, setBusinessName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
 
   useEffect(() => {
     if (state.redirectTo) router.push(state.redirectTo);
   }, [router, state.redirectTo]);
+
+  function updateBusinessName(value: string) {
+    setBusinessName(value);
+    if (!slugEdited) setSlug(makeSlug(value));
+  }
+
+  function updateSlug(value: string) {
+    setSlugEdited(true);
+    setSlug(makeSlug(value));
+  }
 
   return (
     <form action={action} className="grid gap-7">
@@ -25,8 +49,26 @@ export function OnboardingForm() {
           <div><h2 className="font-semibold text-[#193e32]">Tu negocio</h2><p className="text-sm text-[#77857c]">Esta será tu página para compartir.</p></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="businessName" label="Nombre del negocio" placeholder="Ej. Studio Alma" required />
-          <TextField name="slug" label="Enlace personalizado" placeholder="studio-alma" hint="citafacilrd.com/tu-enlace" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+          <TextField name="businessName" label="Nombre del negocio" placeholder="Ej. Studio Alma" required value={businessName} onChange={(event) => updateBusinessName(event.target.value)} />
+          <div className="grid gap-1.5">
+            <TextField
+              name="slug"
+              label="Enlace personalizado"
+              placeholder="studio-alma"
+              hint="Solo letras, números y guiones. Sin espacios ni barras (/)."
+              required
+              maxLength={60}
+              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+              value={slug}
+              onChange={(event) => updateSlug(event.target.value)}
+            />
+            <p className="text-xs text-[#52745a]">Tu enlace quedará así:</p>
+            <p className="break-all rounded-lg bg-[#eff5ec] px-3 py-2 text-sm font-semibold text-[#286846]">citafacilrd.com/{slug || "tu-enlace"}</p>
+            <div className="flex items-start gap-2 rounded-xl bg-[#f5f7f2] p-3 text-xs leading-5 text-[#69796d]">
+              <Lightbulb size={15} className="mt-0.5 shrink-0 text-[#71916f]" />
+              <span>Lo creamos automáticamente con el nombre del negocio. Si el enlace ya está ocupado, añade tu sector o ciudad, por ejemplo: studio-alma-santiago.</span>
+            </div>
+          </div>
           <TextField name="category" label="Tipo de servicio" placeholder="Salón de belleza" required />
           <TextField name="phone" label="Teléfono" placeholder="809 555 0123" type="tel" />
           <TextField name="address" label="Dirección" placeholder="Sector, municipio" className="sm:col-span-2" />
