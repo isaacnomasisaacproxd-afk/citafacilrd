@@ -81,13 +81,12 @@ export async function signUpAction(_previous: AuthActionState, formData: FormDat
   }
 
   const cookieStore = await cookies();
-  if (cookieStore.get("age_blocked")) return { status: "error", message: AGE_BLOCKED_MESSAGE };
   const age = ageFromBirthDate(getText(formData, "birthDate"));
   if (age === null || age > 120) return { status: "error", message: "Escribe una fecha de nacimiento válida." };
-  if (age < MIN_AGE) {
-    cookieStore.set("age_blocked", "1", { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24, path: "/" });
-    return { status: "error", message: AGE_BLOCKED_MESSAGE };
-  }
+  if (age < MIN_AGE) return { status: "error", message: AGE_BLOCKED_MESSAGE };
+
+  // A previous underage attempt must never block a later valid adult birth date.
+  cookieStore.delete("age_blocked");
 
   const accountType = getText(formData, "accountType") === "cliente" ? "cliente" : "negocio";
   const next = accountType === "cliente" ? "/cuenta" : "/onboarding";
