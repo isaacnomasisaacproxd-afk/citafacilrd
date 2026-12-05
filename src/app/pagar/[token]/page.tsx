@@ -18,6 +18,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
   let business: { name: string; slug: string; address: string | null; phone: string | null; timezone: string } | null = null;
   let settings: { accepts_cash: boolean; accepts_transfer: boolean; bank_instructions: string | null } | null = null;
   let payments: { amount: number; kind: string }[] = [];
+  let paymentHistoryUnavailable = false;
 
   try {
     const admin = createAdminClient();
@@ -40,14 +41,17 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
         const { data, error } = await admin.from("payments").select("amount,kind")
           .eq("appointment_id", appointment.id).eq("status", "verified");
         // Never display a guessed balance if payment history could not be read.
-        if (error) notFound();
-        payments = data ?? [];
+        if (error) paymentHistoryUnavailable = true;
+        else payments = data ?? [];
       }
     }
   } catch {
     // Fail closed: do not reveal appointment or business data when server access fails.
   }
 
+  // Keep this check outside the try/catch: Next.js notFound() throws a control-flow
+  // exception that must not be swallowed by the fail-closed data-fetch handler.
+  if (paymentHistoryUnavailable) notFound();
   if (!link || !appointment || !business) notFound();
   if (!["pending_payment", "confirmed"].includes(appointment.status)) notFound();
 
