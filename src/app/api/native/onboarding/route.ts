@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 import { authenticateNativeRequest } from "@/lib/native-api-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -14,7 +15,9 @@ const schema = z.object({
 export async function POST(request: Request) {
   const authenticated = await authenticateNativeRequest(request);
   if (!authenticated) return NextResponse.json({ message: "Inicia sesión para continuar." }, { status: 401 });
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body.ok) return NextResponse.json({ message: "El cuerpo de la solicitud no es válido." }, { status: body.status });
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.message ?? "Revisa los datos del negocio." }, { status: 400 });
 
   try {
