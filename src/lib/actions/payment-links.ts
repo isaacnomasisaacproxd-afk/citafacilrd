@@ -30,13 +30,6 @@ export async function createAppointmentPaymentLinkAction(input: { businessId: st
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    const { error: revokeError } = await admin.from("appointment_payment_links")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("appointment_id", appointment.id)
-      .eq("business_id", parsed.data.businessId)
-      .is("revoked_at", null);
-    if (revokeError) return { ok: false as const, message: "No se pudo renovar el enlace. Inténtalo de nuevo." };
-
     const { error: insertError } = await admin.from("appointment_payment_links").insert({
       appointment_id: appointment.id,
       business_id: parsed.data.businessId,
@@ -45,6 +38,17 @@ export async function createAppointmentPaymentLinkAction(input: { businessId: st
       expires_at: expiresAt,
     });
     if (insertError) return { ok: false as const, message: "No se pudo crear el enlace de pago." };
+
+    const { error: revokeError } = await admin.from("appointment_payment_links")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("appointment_id", appointment.id)
+      .eq("business_id", parsed.data.businessId)
+      .neq("token_hash", tokenHash)
+      .is("revoked_at", null);
+    if (revokeError) {
+      await admin.from("appointment_payment_links").update({ revoked_at: new Date().toISOString() }).eq("token_hash", tokenHash);
+      return { ok: false as const, message: "No se pudo renovar el enlace anterior. Inténtalo de nuevo." };
+    }
 
     const host = process.env.VERCEL_ENV === "production"
       ? "citafacilrd.com"
