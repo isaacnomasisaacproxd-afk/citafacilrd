@@ -81,7 +81,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
 
   const { data: payments } = await supabase
     .from("subscription_payments")
-    .select("id,plan_id,months,currency,amount,provider,status,reference,created_at")
+    .select("id,plan_id,months,currency,amount,provider,status,reference,created_at,provider_fee,net_amount,fee_source,period_start,period_end")
     .eq("business_id", business.id)
     .order("created_at", { ascending: false })
     .limit(12);
@@ -202,6 +202,17 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
                 <div className="text-right">
                   <p className="font-semibold">{payment.currency === "USD" ? formatUsd(Number(payment.amount)) : formatDop(Number(payment.amount))}</p>
                   <p className="text-xs text-[#78867c]">{payment.status === "verified" ? "Confirmado" : payment.status === "pending" ? "En verificación" : payment.status === "refunded" ? "Reembolsado" : "Rechazado"}</p>
+                  {payment.currency === "USD" && payment.provider === "paypal" && payment.provider_fee !== null && (
+                    <p className="mt-1 text-xs text-[#78867c]">
+                      Comisión {formatUsd(Number(payment.provider_fee))} · {payment.fee_source === "provider_reported" ? "real de PayPal" : "estimada"}
+                    </p>
+                  )}
+                  {payment.currency === "USD" && payment.provider === "paypal" && payment.net_amount !== null && (
+                    <p className="text-xs font-medium text-[#2f6b4d]">Neto {formatUsd(Number(payment.net_amount))}</p>
+                  )}
+                  {payment.period_end && (
+                    <p className="text-xs text-[#78867c]">Cobertura hasta {day.format(new Date(payment.period_end))}</p>
+                  )}
                 </div>
               </div>
             ))}
