@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CreditCard, ExternalLink, LayoutDashboard, Search, Settings2, Sparkles, Users, Watch } from "lucide-react";
+import { CalendarDays, CreditCard, ExternalLink, LayoutDashboard, Search, Settings2, Sparkles, Users, Watch, MessageSquareHeart } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { signOutAction } from "@/lib/actions/auth";
 
@@ -11,7 +11,7 @@ const navItems = [
   { href: "/app/horarios", label: "Horarios", icon: CalendarDays },
   { href: "/app/configuracion", label: "Configuración", icon: Settings2 },
   { href: "/app/pagos", label: "Pagos", icon: CreditCard },
-  { href: "/app/suscripcion", label: "Suscripción", icon: Sparkles },
+  { href: "/app/suscripcion", label: "Suscripción", icon: Sparkles },\n  { href: "/app/feedback", label: "Feedback", icon: MessageSquareHeart },
   { href: "/negocios", label: "Explorar negocios", icon: Search },
 ];
 
