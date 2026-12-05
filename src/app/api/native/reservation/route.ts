@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { enforceApiRateLimit } from "@/lib/security/rate-limit";
 
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
     z.object({ action: z.literal("cancel"), token: tokenSchema }),
     z.object({ action: z.literal("reschedule"), token: tokenSchema, newStart: z.iso.datetime({ offset: true }), employeeId: z.uuid() }),
   ]);
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body.ok) return privateJson({ message: "El cuerpo de la solicitud no es válido." }, { status: body.status });
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return privateJson({ message: "Revisa los datos enviados." }, { status: 400 });
   try {
     const admin = createAdminClient();
