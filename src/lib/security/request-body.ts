@@ -12,9 +12,10 @@ export async function readBoundedJson(
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   if (contentType !== "application/json") return { ok: false, status: 415 };
 
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    return { ok: false, status: 413 };
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null) {
+    if (!/^\\d+$/.test(declaredLength)) return { ok: false, status: 400 };
+    if (Number(declaredLength) > maxBytes) return { ok: false, status: 413 };
   }
   if (!request.body) return { ok: false, status: 400 };
 
@@ -43,7 +44,7 @@ export async function readBoundedJson(
     offset += chunk.byteLength;
   }
   try {
-    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+    return { ok: true, value: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown };
   } catch {
     return { ok: false, status: 400 };
   }
