@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     id: z.string().min(1).max(255),
     status: z.string().max(80).optional(),
     custom_id: z.string().max(120).optional(),
-    amount: z.object({ currency_code: z.string().length(3).optional(), value: z.string().max(32).regex(/^\\d+(?:\\.\\d{1,2})?$/).optional() }).passthrough().optional(),
+    amount: z.object({ currency_code: z.string().length(3).optional(), value: z.string().max(32).regex(/^\d+(?:\.\d{1,2})?$/).optional() }).passthrough().optional(),
   }).passthrough();
   const capture = captureSchema.safeParse(event.resource);
   if (!capture.success) return NextResponse.json({ ok: false }, { status: 400 });
