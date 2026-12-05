@@ -25,7 +25,8 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
     const { data: linkRows } = await admin.rpc("get_appointment_payment_link", { p_token_hash: tokenHash });
     link = linkRows?.[0] ?? null;
 
-    if (link && !link.revoked_at && new Date(link.expires_at).getTime() > Date.now()) {
+    // The RPC only returns tokens that are active and unexpired according to the database clock.
+    if (link) {
       const [appointmentResult, businessResult, settingsResult] = await Promise.all([
         admin.from("appointments").select("id,business_id,service_name,service_price,deposit_required,starts_at,status")
           .eq("id", link.appointment_id).eq("business_id", link.business_id).maybeSingle(),
@@ -45,7 +46,7 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
     // Fail closed: do not reveal appointment or business data when server access fails.
   }
 
-  if (!link || link.revoked_at || new Date(link.expires_at).getTime() <= Date.now() || !appointment || !business) notFound();
+  if (!link || !appointment || !business) notFound();
   if (!["pending_payment", "confirmed"].includes(appointment.status)) notFound();
 
   const paidAmount = payments.reduce((sum, payment) => sum + (payment.kind === "refund" ? -Number(payment.amount) : Number(payment.amount)), 0);
