@@ -37,8 +37,10 @@ export default async function CustomerPaymentPage({ params }: { params: Promise<
       business = businessResult.data;
       settings = settingsResult.data;
       if (appointment) {
-        const { data } = await admin.from("payments").select("amount,kind")
+        const { data, error } = await admin.from("payments").select("amount,kind")
           .eq("appointment_id", appointment.id).eq("status", "verified");
+        // Never display a guessed balance if payment history could not be read.
+        if (error) notFound();
         payments = data ?? [];
       }
     }
