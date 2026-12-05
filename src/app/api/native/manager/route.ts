@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 import { authorizeNativeManager } from "@/lib/native-api-auth";
 
 const schema = z.discriminatedUnion("action", [
@@ -8,7 +9,9 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(request: Request) {
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body.ok) return NextResponse.json({ message: "El cuerpo de la solicitud no es válido." }, { status: body.status });
+  const parsed = schema.safeParse(body.value);
   if (!parsed.success) return NextResponse.json({ message: "La solicitud no es válida." }, { status: 400 });
   const access = await authorizeNativeManager(request, parsed.data.businessId);
   if ("response" in access) return access.response;
