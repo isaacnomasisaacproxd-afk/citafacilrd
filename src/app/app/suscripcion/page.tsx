@@ -81,7 +81,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
 
   const { data: payments } = await supabase
     .from("subscription_payments")
-    .select("id,plan_id,months,currency,amount,provider,status,reference,created_at")
+    .select("id,plan_id,months,currency,amount,provider,provider_ref,status,reference,created_at,provider_fee,net_amount,fee_source,period_start,period_end")
     .eq("business_id", business.id)
     .order("created_at", { ascending: false })
     .limit(12);
@@ -198,10 +198,22 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
                 <div>
                   <p className="font-semibold text-[#294a37]">{planById.get(payment.plan_id)?.name ?? "Plan"} · {payment.months} {payment.months === 1 ? "mes" : "meses"}</p>
                   <p className="text-xs text-[#78867c]">{day.format(new Date(payment.created_at))} · {payment.provider === "paypal" ? "PayPal" : "Transferencia"}</p>
+                  {payment.provider_ref && <p className="text-xs text-[#78867c]">ID de transacción: {payment.provider_ref}</p>}
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">{payment.currency === "USD" ? formatUsd(Number(payment.amount)) : formatDop(Number(payment.amount))}</p>
                   <p className="text-xs text-[#78867c]">{payment.status === "verified" ? "Confirmado" : payment.status === "pending" ? "En verificación" : payment.status === "refunded" ? "Reembolsado" : "Rechazado"}</p>
+                  {payment.currency === "USD" && payment.provider === "paypal" && payment.provider_fee !== null && (
+                    <p className="mt-1 text-xs text-[#78867c]">
+                      Comisión {formatUsd(Number(payment.provider_fee))} · {payment.fee_source === "provider_reported" ? "real de PayPal" : "estimada"}
+                    </p>
+                  )}
+                  {payment.currency === "USD" && payment.provider === "paypal" && payment.net_amount !== null && (
+                    <p className="text-xs font-medium text-[#2f6b4d]">Neto {formatUsd(Number(payment.net_amount))}</p>
+                  )}
+                  {payment.period_end && (
+                    <p className="text-xs text-[#78867c]">Cobertura hasta {day.format(new Date(payment.period_end))}</p>
+                  )}
                 </div>
               </div>
             ))}
