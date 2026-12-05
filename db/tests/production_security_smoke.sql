@@ -75,6 +75,16 @@ begin
   if not exists (select 1 from storage.buckets where id='payment-proofs' and public=false) then
     raise exception 'PAYMENT_PROOFS_BUCKET_NOT_PRIVATE';
   end if;
+  if not exists (
+    select 1 from storage.buckets
+     where id='payment-proofs' and file_size_limit <= 3145728
+       and allowed_mime_types @> array['image/jpeg','image/png']::text[]
+  ) then raise exception 'PAYMENT_PROOF_UPLOAD_RESTRICTIONS_MISSING'; end if;
+  if not exists (
+    select 1 from storage.buckets
+     where id='business-media' and public=true and file_size_limit <= 2097152
+       and allowed_mime_types @> array['image/jpeg','image/png']::text[]
+  ) then raise exception 'BUSINESS_MEDIA_UPLOAD_RESTRICTIONS_MISSING'; end if;
   if exists (select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname ilike '%payment%proof%') then
     raise exception 'UNEXPECTED_PUBLIC_PAYMENT_PROOF_STORAGE_POLICY';
   end if;
@@ -84,4 +94,4 @@ begin
        and (p.proconfig is null or not exists(select 1 from unnest(p.proconfig) x where x like 'search_path=%'))
   ) then raise exception 'SECURITY_DEFINER_WITHOUT_FIXED_SEARCH_PATH'; end if;
 end $$;
-select 'PASS: RLS, catalog grants, privileged RPCs, immutable tenant ownership, schema permissions, booking overlap, private proofs, and SECURITY DEFINER search_path' as result;
+select 'PASS: RLS, catalog grants, privileged RPCs, immutable tenant ownership, schema permissions, booking overlap, restricted uploads, private proofs, and SECURITY DEFINER search_path' as result;
