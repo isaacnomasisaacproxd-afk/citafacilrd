@@ -124,3 +124,8 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ processed: queue.length, sent, failed, skipped });
 }
+
+// Supabase pg_cron dispatches this worker with POST; keep GET for manual/host cron triggers.
+export async function POST(request: Request) {
+  return GET(request);
+}

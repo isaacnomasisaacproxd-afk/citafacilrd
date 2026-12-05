@@ -12,6 +12,46 @@ function privateJson(body: unknown, init?: ResponseInit) {
   return NextResponse.json(body, { ...init, headers });
 }
 
+const maxBookingBodyBytes = 16 * 1024;
+
+async function readBookingJson(request: Request): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 | 415 }> {
+  const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (contentType !== "application/json") return { ok: false, status: 415 };
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (declaredLength > maxBookingBodyBytes) return { ok: false, status: 413 };
+  if (!request.body) return { ok: false, status: 400 };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBookingBodyBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
 const bookingSchema = z.object({
   businessSlug: z.string().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   serviceId: z.uuid(),
@@ -27,7 +67,16 @@ export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request, "public_booking", 10, 15 * 60);
   if (rateLimit) return rateLimit;
 
-  const parsed = bookingSchema.safeParse(await request.json().catch(() => null));
+  const body = await readBookingJson(request);
+  if (!body.ok) {
+    const message = body.status === 413
+      ? "La solicitud supera el tamaño permitido."
+      : body.status === 415
+        ? "Envía los datos de la reserva en formato JSON."
+        : "El cuerpo de la solicitud no es válido.";
+    return privateJson({ message }, { status: body.status });
+  }
+  const parsed = bookingSchema.safeParse(body.value);
   if (!parsed.success) return privateJson({ message: "Revisa tus datos e inténtalo de nuevo." }, { status: 400 });
 
   try {
