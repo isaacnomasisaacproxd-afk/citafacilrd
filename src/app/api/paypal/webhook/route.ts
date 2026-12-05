@@ -1,19 +1,33 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/http/read-json-body";
 import { finalizePaypalCapture } from "@/lib/billing/finalize";
 import { verifyPaypalWebhook, type PaypalCaptureData } from "@/lib/billing/paypal";
 
 export const dynamic = "force-dynamic";
 
-type PaypalEvent = { id?: string; event_type?: string; resource?: PaypalCaptureData };
+const paypalEventSchema = z.object({
+  id: z.string().min(1).max(255),
+  event_type: z.string().min(1).max(120),
+  resource: z.object({
+    id: z.string().max(255).optional(),
+    status: z.string().max(80).optional(),
+    custom_id: z.string().max(120).optional(),
+    amount: z.object({
+      currency_code: z.string().length(3).optional(),
+      value: z.string().max(32).regex(/^\\d+(?:\\.\\d{1,2})?$/).optional(),
+    }).passthrough().optional(),
+  }).passthrough().optional(),
+}).passthrough();
 
-export async function POST(request: NextRequest) {
-  const raw = await request.text();
-  let event: PaypalEvent;
-  try {
-    event = JSON.parse(raw) as PaypalEvent;
-  } catch {
-    return NextResponse.json({ ok: false }, { status: 400 });
+export async function POST(request: Request) {
+  const body = await readJsonBody(request, 256 * 1024);
+  if (!body.ok) {
+    return NextResponse.json({ ok: false }, { status: body.status });
   }
+  const parsed = paypalEventSchema.safeParse(body.value);
+  if (!parsed.success) return NextResponse.json({ ok: false }, { status: 400 });
+  const event = parsed.data;
 
   let verified = false;
   try {
