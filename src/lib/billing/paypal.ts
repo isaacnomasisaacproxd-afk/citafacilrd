@@ -101,7 +101,9 @@ export async function createPaypalOrder(input: {
   return { orderId: order.id, approveUrl: link.href };
 }
 
-async function getOrder(orderId: string, token: string): Promise<PaypalOrder> {
+export async function getPaypalOrder(orderId: string): Promise<PaypalOrder> {
+  if (!/^[A-Za-z0-9]{8,40}$/.test(orderId)) throw new Error("paypal_order_id_invalido");
+  const token = await getAccessToken();
   const res = await fetch(`${baseUrl()}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -124,7 +126,7 @@ export async function capturePaypalOrder(orderId: string): Promise<PaypalOrder> 
   });
   if (res.ok) return (await res.json()) as PaypalOrder;
   const detail = await res.text();
-  if (res.status === 422 && detail.includes("ORDER_ALREADY_CAPTURED")) return getOrder(orderId, token);
+  if (res.status === 422 && detail.includes("ORDER_ALREADY_CAPTURED")) return getPaypalOrder(orderId);
   throw failure("paypal_captura", res.status, detail);
 }
 
