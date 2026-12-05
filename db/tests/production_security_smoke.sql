@@ -47,6 +47,28 @@ begin
   if v_slots is null or not has_function_privilege('anon',v_slots,'EXECUTE') then
     raise exception 'PUBLIC_AVAILABILITY_RPC_NOT_AVAILABLE';
   end if;
+
+  if has_column_privilege('authenticated','public.business_members','user_id','UPDATE')
+     or has_column_privilege('authenticated','public.business_members','business_id','UPDATE')
+     or has_column_privilege('authenticated','public.employees','user_id','UPDATE')
+     or has_column_privilege('authenticated','public.employees','business_id','UPDATE')
+     or has_column_privilege('authenticated','public.employee_services','business_id','UPDATE')
+     or has_column_privilege('authenticated','public.employee_services','employee_id','UPDATE')
+     or has_column_privilege('authenticated','public.employee_services','service_id','UPDATE')
+     or has_column_privilege('authenticated','public.customers','user_id','UPDATE')
+     or has_column_privilege('authenticated','public.customers','business_id','UPDATE') then
+    raise exception 'TENANT_OWNERSHIP_COLUMNS_ARE_MUTABLE';
+  end if;
+  if has_schema_privilege('anon','public','CREATE')
+     or has_schema_privilege('authenticated','public','CREATE') then
+    raise exception 'UNTRUSTED_ROLE_CAN_CREATE_PUBLIC_OBJECTS';
+  end if;
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+     where n.nspname='public' and p.prosecdef
+       and has_function_privilege('anon',p.oid,'EXECUTE')
+       and p.proname <> 'get_public_available_slots'
+  ) then raise exception 'UNEXPECTED_ANON_SECURITY_DEFINER_EXECUTE'; end if;
   if not exists (select 1 from pg_constraint where conname='no_overlap_per_employee' and contype='x') then
     raise exception 'APPOINTMENT_OVERLAP_EXCLUSION_MISSING';
   end if;
@@ -62,4 +84,4 @@ begin
        and (p.proconfig is null or not exists(select 1 from unnest(p.proconfig) x where x like 'search_path=%'))
   ) then raise exception 'SECURITY_DEFINER_WITHOUT_FIXED_SEARCH_PATH'; end if;
 end $$;
-select 'PASS: RLS, anon catalog column grants, privileged RPCs, booking overlap constraint, private proofs, and SECURITY DEFINER search_path' as result;
+select 'PASS: RLS, catalog grants, privileged RPCs, immutable tenant ownership, schema permissions, booking overlap, private proofs, and SECURITY DEFINER search_path' as result;
