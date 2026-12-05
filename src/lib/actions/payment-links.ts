@@ -21,7 +21,8 @@ export async function createAppointmentPaymentLinkAction(input: { businessId: st
       return { ok: false as const, message: "La reserva ha vencido. Actualiza la cita antes de compartir el enlace." };
     }
     if (!/^[a-f0-9]{64}$/i.test(data.access_token)) return { ok: false as const, message: "No se pudo generar un enlace seguro." };
-    return { ok: true as const, url: `https://citafacilrd.com/reserva/${data.access_token}` };
+    const host = process.env.VERCEL_ENV === "production" ? "citafacilrd.com" : (process.env.VERCEL_URL || "citafacilrd.com");
+    return { ok: true as const, url: `https://${host}/reserva/${data.access_token}` };
   } catch {
     return { ok: false as const, message: "No tienes permiso para crear enlaces de esta cita." };
   }
