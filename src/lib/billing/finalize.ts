@@ -43,7 +43,7 @@ export async function finalizePaypalCapture(capture: PaypalCaptureData, eventId:
       p_provider: "paypal",
       p_provider_ref: capture.id,
       p_event_id: eventId,
-      p_payload: payload ?? {},
+      p_payload: { capture, source: payload ?? {} },
     });
     if (error) {
       console.error("paypal_finalize_error", capture.id, error.message);
