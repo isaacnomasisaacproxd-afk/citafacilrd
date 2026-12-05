@@ -18,6 +18,12 @@ begin
     return new;
   end if;
 
+  -- Serialize employee activation/creation per business to prevent concurrent inserts
+  -- from both observing the same remaining slot.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('plan-employees:' || new.business_id::text, 0)
+  );
+
   v_plan := public.business_plan(new.business_id);
   v_max := nullif(v_plan ->> 'max_employees', '')::integer;
 
