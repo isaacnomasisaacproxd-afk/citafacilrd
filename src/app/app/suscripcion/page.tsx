@@ -81,7 +81,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
 
   const { data: payments } = await supabase
     .from("subscription_payments")
-    .select("id,plan_id,months,currency,amount,provider,status,reference,created_at,provider_fee,net_amount,fee_source,period_start,period_end")
+    .select("id,plan_id,months,currency,amount,provider,provider_ref,status,reference,created_at,provider_fee,net_amount,fee_source,period_start,period_end")
     .eq("business_id", business.id)
     .order("created_at", { ascending: false })
     .limit(12);
@@ -198,6 +198,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
                 <div>
                   <p className="font-semibold text-[#294a37]">{planById.get(payment.plan_id)?.name ?? "Plan"} · {payment.months} {payment.months === 1 ? "mes" : "meses"}</p>
                   <p className="text-xs text-[#78867c]">{day.format(new Date(payment.created_at))} · {payment.provider === "paypal" ? "PayPal" : "Transferencia"}</p>
+                  {payment.provider_ref && <p className="text-xs text-[#78867c]">ID de transacción: {payment.provider_ref}</p>}
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">{payment.currency === "USD" ? formatUsd(Number(payment.amount)) : formatDop(Number(payment.amount))}</p>
