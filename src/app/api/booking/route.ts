@@ -67,7 +67,16 @@ export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request, "public_booking", 10, 15 * 60);
   if (rateLimit) return rateLimit;
 
-  const parsed = bookingSchema.safeParse(await request.json().catch(() => null));
+  const body = await readBookingJson(request);
+  if (!body.ok) {
+    const message = body.status === 413
+      ? "La solicitud supera el tamaño permitido."
+      : body.status === 415
+        ? "Envía los datos de la reserva en formato JSON."
+        : "El cuerpo de la solicitud no es válido.";
+    return privateJson({ message }, { status: body.status });
+  }
+  const parsed = bookingSchema.safeParse(body.value);
   if (!parsed.success) return privateJson({ message: "Revisa tus datos e inténtalo de nuevo." }, { status: 400 });
 
   try {
