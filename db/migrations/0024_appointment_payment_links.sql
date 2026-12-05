@@ -44,6 +44,7 @@ declare
   v_appointment public.appointments;
 begin
   if p_actor is null or p_business is null or p_appointment is null
+     or p_token_hash is null or p_expires_at is null
      or p_token_hash !~ '^[0-9a-f]{64}$'
      or p_expires_at <= now()
      or p_expires_at > now() + interval '31 days' then
