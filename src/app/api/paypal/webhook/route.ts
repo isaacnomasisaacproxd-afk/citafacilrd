@@ -6,12 +6,12 @@ import { verifyPaypalWebhook, type PaypalCaptureData } from "@/lib/billing/paypa
 
 export const dynamic = "force-dynamic";
 
-type PaypalEvent = { id: string; event_type: string; resource?: PaypalCaptureData };
+type PaypalEvent = { id: string; event_type: string; resource?: unknown };
 
 const eventSchema = z.object({
   id: z.string().min(1).max(200),
   event_type: z.string().min(1).max(120),
-  resource: z.record(z.string(), z.unknown()).optional(),
+  resource: z.unknown().optional(),
 }).passthrough();
 
 export async function POST(request: NextRequest) {
@@ -30,11 +30,19 @@ export async function POST(request: NextRequest) {
   }
   if (!verified) return NextResponse.json({ ok: false }, { status: 400 });
 
-  if (event.event_type !== "PAYMENT.CAPTURE.COMPLETED" || !event.resource || !event.id) {
+  if (event.event_type !== "PAYMENT.CAPTURE.COMPLETED") {
     return NextResponse.json({ ok: true, ignored: true });
   }
+  const captureSchema = z.object({
+    id: z.string().min(1).max(200),
+    status: z.string().optional(),
+    custom_id: z.string().optional(),
+    amount: z.object({ currency_code: z.string().optional(), value: z.string().optional() }).optional(),
+  }).passthrough();
+  const capture = captureSchema.safeParse(event.resource);
+  if (!capture.success) return NextResponse.json({ ok: false }, { status: 400 });
 
-  const result = await finalizePaypalCapture(event.resource, event.id, event);
+  const result = await finalizePaypalCapture(capture.data as PaypalCaptureData, event.id, event);
   if (!result.ok && result.reason === "servidor") return NextResponse.json({ ok: false }, { status: 500 });
   return NextResponse.json({ ok: result.ok });
 }
