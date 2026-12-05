@@ -15,7 +15,6 @@ grant select on public.app_feedback to authenticated;
 create policy "business managers read own feedback" on public.app_feedback
  for select to authenticated
  using (public.is_manager(business_id));
-revoke all on function public.submit_app_feedback(uuid,uuid,text,smallint,text) from public, anon, authenticated;
 create or replace function public.submit_app_feedback(p_business_id uuid,p_user_id uuid,p_category text,p_rating smallint,p_message text)
 returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_id uuid;
@@ -29,7 +28,6 @@ begin
  values(p_business_id,p_user_id,p_category,p_rating,trim(p_message)) returning id into v_id;
  return v_id;
 end; $$;
-revoke all on function public.list_app_feedback(uuid) from public, anon, authenticated;
 create or replace function public.list_app_feedback(p_business_id uuid)
 returns table(id uuid,category text,rating smallint,message text,status text,created_at timestamptz)
 language sql security definer set search_path=public,pg_temp as $$
@@ -37,5 +35,5 @@ language sql security definer set search_path=public,pg_temp as $$
  from public.app_feedback f where f.business_id=p_business_id
  order by f.created_at desc limit 20;
 $$;
-grant execute on function public.submit_app_feedback(uuid,uuid,text,smallint,text) to service_role;
+revoke all on function public.submit_app_feedback(uuid,uuid,text,smallint,text) from public, anon, authenticated;\nrevoke all on function public.list_app_feedback(uuid) from public, anon, authenticated;\ngrant execute on function public.submit_app_feedback(uuid,uuid,text,smallint,text) to service_role;
 grant execute on function public.list_app_feedback(uuid) to service_role;
