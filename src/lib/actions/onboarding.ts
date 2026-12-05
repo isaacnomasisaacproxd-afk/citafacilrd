@@ -12,10 +12,21 @@ export type OnboardingActionState = {
   redirectTo?: string;
 };
 
+function normalizeBusinessSlug(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\//g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
 
 const onboardingSchema = z.object({
   businessName: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres.").max(120),
-  slug: z.string().trim().toLowerCase().min(3).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Usa letras minúsculas, números y guiones para tu enlace."),
+  slug: z.string().min(3, "Escribe al menos 3 caracteres para tu enlace.").max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "No pudimos preparar ese enlace. Usa letras, números o guiones."),
   category: z.string().trim().min(2, "Escribe el tipo de servicio.").max(80),
   phone: z.string().trim().max(40).optional().default(""),
   address: z.string().trim().max(240).optional().default(""),
@@ -35,12 +46,13 @@ function formString(formData: FormData, key: string): string {
 
 function onboardingError(message: string): string {
   const normalized = message.toLowerCase();
-  if (normalized.includes("slug_en_uso")) return "Ese enlace ya está ocupado. Prueba con otro nombre.";
-  if (normalized.includes("ya_tiene_negocio")) return "Tu cuenta ya tiene un negocio. Entra al panel para continuar.";
+  if (normalized.includes("slug_en_uso") || normalized.includes("businesses_slug_key") || normalized.includes("duplicate key")) return "Ese enlace ya está ocupado. Te sugerimos añadir tu sector o ciudad al final, por ejemplo: romers-studio-santiago.";
+  if (normalized.includes("ya_tiene_negocio")) return "Esta cuenta ya tiene un negocio registrado. Entra al panel para administrarlo o usa otra cuenta.";
   if (normalized.includes("plan_no_configurado")) return "No hay un plan inicial disponible. Contacta al equipo de CitaFácilRD.";
   if (normalized.includes("limite_empleados_plan")) return "La configuración inicial supera el límite del plan.";
   if (normalized.includes("zona_horaria_invalida")) return "La zona horaria seleccionada no es válida.";
-  return "No pudimos crear tu negocio. Revisa los datos e inténtalo otra vez.";
+  if (normalized.includes("datos_invalidos") || normalized.includes("businesses_slug_check")) return "El enlace no tiene un formato válido. Escribe solo el nombre, sin la barra / del principio.";
+  return "No pudimos crear tu negocio. Revisa los datos e inténtalo otra vez. Si vuelve a ocurrir, contacta con soporte e indica este mensaje: " + message.slice(0, 140);
 }
 
 export async function onboardBusinessAction(
@@ -48,9 +60,11 @@ export async function onboardBusinessAction(
   formData: FormData,
 ): Promise<OnboardingActionState> {
   const user = await requireUser();
+  const businessName = formString(formData, "businessName");
+  const submittedSlug = formString(formData, "slug");
   const parsed = onboardingSchema.safeParse({
-    businessName: formString(formData, "businessName"),
-    slug: formString(formData, "slug"),
+    businessName,
+    slug: normalizeBusinessSlug(submittedSlug || businessName),
     category: formString(formData, "category"),
     phone: formString(formData, "phone"),
     address: formString(formData, "address"),
