@@ -14,10 +14,10 @@ const schema = z.object({
 }).refine((data) => data.endTime > data.startTime, { path: ["endTime"], message: "La hora de cierre debe ser posterior." });
 
 export async function POST(request: Request) {
-  const authenticated = await authenticateNativeRequest(request);
-  if (!authenticated) return NextResponse.json({ message: "Inicia sesión para continuar." }, { status: 401 });
   const rateLimit = await enforceApiRateLimit(request, "native_onboarding", 5, 60 * 60);
   if (rateLimit) return rateLimit;
+  const authenticated = await authenticateNativeRequest(request);
+  if (!authenticated) return NextResponse.json({ message: "Inicia sesión para continuar." }, { status: 401 });
   const body = await readBoundedJson(request, 16 * 1024);
   if (!body.ok) return invalidJsonResponse(body.status);
   const parsed = schema.safeParse(body.value);
