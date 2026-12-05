@@ -83,39 +83,6 @@ export type Database = {
           },
         ]
       }
-      appointment_payment_links: {
-        Row: {
-          appointment_id: string
-          business_id: string
-          created_at: string
-          created_by: string | null
-          expires_at: string
-          id: string
-          revoked_at: string | null
-          token_hash: string
-        }
-        Insert: {
-          appointment_id: string
-          business_id: string
-          created_at?: string
-          created_by?: string | null
-          expires_at: string
-          id?: string
-          revoked_at?: string | null
-          token_hash: string
-        }
-        Update: {
-          appointment_id?: string
-          business_id?: string
-          created_at?: string
-          created_by?: string | null
-          expires_at?: string
-          id?: string
-          revoked_at?: string | null
-          token_hash?: string
-        }
-        Relationships: []
-      }
       appointments: {
         Row: {
           access_token: string
@@ -1322,6 +1289,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_appointment_payment_link: {
+        Args: {
+          p_actor: string
+          p_appointment: string
+          p_business: string
+          p_expires_at: string
+          p_token_hash: string
+        }
+        Returns: undefined
+      }
+      get_appointment_payment_link: {
+        Args: { p_token_hash: string }
+        Returns: {
+          appointment_id: string
+          business_id: string
+          expires_at: string
+          revoked_at: string | null
+        }[]
+      }
       consume_api_rate_limit: {
         Args: {
           p_key_hash: string
