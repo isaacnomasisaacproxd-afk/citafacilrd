@@ -12,7 +12,7 @@ create table if not exists public.chatbot_usage (
 );
 
 alter table public.chatbot_usage enable row level security;
-revoke all on table public.chatbot_usage from public, anon, authenticated;
+revoke all on table public.chatbot_usage from public, anon, authenticated, service_role;
 grant select, insert, update on table public.chatbot_usage to service_role;
 
 update public.subscription_plans
