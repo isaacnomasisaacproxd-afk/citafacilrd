@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type ApiRateLimitScope = "public_booking" | "native_reservation_read" | "native_reservation_write" | "payment_proof" | "native_manager" | "native_onboarding";
+export type ApiRateLimitScope = "public_booking" | "public_chatbot" | "native_reservation_read" | "native_reservation_write" | "payment_proof" | "native_manager" | "native_onboarding";
 
 /**
  * Distributed rate limit backed by Supabase. The client address is HMACed before
