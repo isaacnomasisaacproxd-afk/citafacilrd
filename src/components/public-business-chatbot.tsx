@@ -70,7 +70,7 @@ export function PublicBusinessChatbot({ businessSlug, businessName }: { business
             <input id={`chat-input-${businessSlug}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1200} placeholder="¿En qué te puedo ayudar?" disabled={loading} className="min-w-0 flex-1 rounded-full border border-[#e0e9df] bg-[#fafcf9] px-4 py-3 text-sm text-[#244638] outline-none placeholder:text-[#98a49b] focus:border-[#80a58a] disabled:opacity-60" />
             <button type="submit" disabled={!draft.trim() || loading} aria-label="Enviar mensaje" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#286846] text-white transition hover:bg-[#1c5638] disabled:cursor-not-allowed disabled:opacity-40"><Send size={17} /></button>
           </form>
-          <p className="border-t border-[#eef2ed] px-4 py-2 text-center text-[10px] text-[#8b988e]">La reserva se completa de forma segura en la página de citas.</p>
+          <p className="border-t border-[#eef2ed] px-4 py-2 text-center text-[10px] text-[#8b988e]">Tus mensajes se procesan con OpenAI. La reserva se completa en la página de citas.</p>
         </section>
       )}
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? "Cerrar asistente" : "Abrir asistente de reservas"} className="ml-auto flex items-center gap-2 rounded-full bg-[#286846] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173f33]/20 transition hover:-translate-y-0.5 hover:bg-[#1c5638]">
