@@ -70,6 +70,10 @@ export async function POST(request: Request) {
   const limited = await enforceApiRateLimit(request, "public_chatbot", 8, 5 * 60);
   if (limited) return limited;
 
+  if (process.env.OPENAI_CHATBOT_ENABLED !== "true") {
+    return privateJson({ message: "El asistente está en preparación. Puedes reservar directamente desde esta página." }, 503);
+  }
+
   if (!process.env.OPENAI_API_KEY) {
     return privateJson({ message: "El asistente todavía no está configurado. Puedes reservar directamente desde esta página." }, 503);
   }
