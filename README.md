@@ -99,10 +99,11 @@ URLs de despliegue: _pendientes_.
 El asistente aparece en las páginas públicas de los negocios activos. Responde preguntas sobre catálogo, precios, duración, profesionales, horarios semanales y políticas usando datos actuales de Supabase. Para confirmar una fecha concreta, el cliente debe continuar en el flujo normal de reservas; el asistente no crea, confirma, cambia ni cancela citas.
 
 Variables privadas del servidor en Vercel:
+- `OPENAI_CHATBOT_ENABLED`: debe permanecer en `false` hasta autorizar expresamente el inicio de llamadas facturables. Con `false`, no se muestra el widget y el endpoint no llama a OpenAI.
 - `OPENAI_API_KEY`: clave API de OpenAI. No usar prefijo `NEXT_PUBLIC_`, no subirla a GitHub y no compartirla en el chat.
 - `OPENAI_MODEL`: opcional; por defecto `gpt-6-luna`.
 
-El endpoint aplica límite por IP y consume la cuota mensual del plan mediante `chatbot_consume`. El asistente queda inactivo si falta la clave, si el plan no lo permite o si se agota la cuota. Las llamadas de IA generan consumo en la cuenta de OpenAI cuando la clave está configurada; las pruebas automatizadas de CI no deben enviar solicitudes reales al proveedor.
+El widget informa que los mensajes se procesan con OpenAI. El endpoint aplica límite por IP y consume la cuota mensual del plan mediante `chatbot_consume`. El asistente queda inactivo si falta la clave, si el plan no lo permite o si se agota la cuota. Las llamadas de IA generan consumo en la cuenta de OpenAI cuando la clave está configurada; las pruebas automatizadas de CI no deben enviar solicitudes reales al proveedor.
 
 ## Planes y cobro de la membresía (PayPal)
 
