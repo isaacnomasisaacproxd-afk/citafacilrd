@@ -100,7 +100,7 @@ El asistente aparece en las páginas públicas de los negocios activos. Responde
 
 Variables privadas del servidor en Vercel:
 - `OPENAI_API_KEY`: clave API de OpenAI. No usar prefijo `NEXT_PUBLIC_`, no subirla a GitHub y no compartirla en el chat.
-- `OPENAI_MODEL`: opcional; por defecto `gpt-4.1-mini`.
+- `OPENAI_MODEL`: opcional; por defecto `gpt-6-luna`.
 
 El endpoint aplica límite por IP y consume la cuota mensual del plan mediante `chatbot_consume`. El asistente queda inactivo si falta la clave, si el plan no lo permite o si se agota la cuota. Las llamadas de IA generan consumo en la cuenta de OpenAI cuando la clave está configurada; las pruebas automatizadas de CI no deben enviar solicitudes reales al proveedor.
 
