@@ -190,7 +190,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        model: process.env.OPENAI_MODEL || "gpt-6-luna",
         store: false,
         instructions: [
           "Eres el asistente oficial de reservas del negocio indicado en los datos.",
