@@ -21,6 +21,39 @@ const quotaSchema = z.object({
   limit: z.number().optional(),
 });
 
+async function readLimitedJson(request: Request): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413 }> {
+  if (Number(request.headers.get("content-length") ?? 0) > 12 * 1024) return { ok: false, status: 413 };
+  if (!request.body) return { ok: false, status: 400 };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 12 * 1024) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
 function privateJson(body: unknown, status = 200) {
   return NextResponse.json(body, {
     status,
@@ -41,17 +74,12 @@ export async function POST(request: Request) {
     return privateJson({ message: "El asistente todavía no está configurado. Puedes reservar directamente desde esta página." }, 503);
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 12 * 1024) return privateJson({ message: "El mensaje es demasiado largo." }, 413);
-
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return privateJson({ message: "La solicitud no tiene un formato válido." }, 400);
+  const body = await readLimitedJson(request);
+  if (!body.ok) {
+    return privateJson({ message: body.status === 413 ? "El mensaje es demasiado largo." : "La solicitud no tiene un formato válido." }, body.status);
   }
 
-  const parsed = requestSchema.safeParse(raw);
+  const parsed = requestSchema.safeParse(body.value);
   if (!parsed.success) return privateJson({ message: "Escribe un mensaje válido e inténtalo de nuevo." }, 400);
 
   try {
