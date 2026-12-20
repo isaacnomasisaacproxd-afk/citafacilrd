@@ -11,7 +11,19 @@ function csvCell(value: unknown): string {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export async function GET() {
+function localDateKey(value: Date, timezone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(value);
+  const part = (name: string) => parts.find((item) => item.type === name)?.value ?? "01";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function addDays(key: string, days: number) {
+  const date = new Date(`${key}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export async function GET(request: Request) {
   try {
     const { supabase, business } = await getCurrentBusiness();
     const admin = createAdminClient() as unknown as LooseRpc;
@@ -24,10 +36,12 @@ export async function GET() {
       return NextResponse.json({ error: "La exportación de reportes está disponible en Premium." }, { status: 403 });
     }
 
+    const requested = Number(new URL(request.url).searchParams.get("period"));
+    const days = [7, 30, 90].includes(requested) ? requested : 90;
     const now = new Date();
-    const from = new Date(now);
-    from.setDate(from.getDate() - 89);
-    from.setHours(0, 0, 0, 0);
+    const start = addDays(localDateKey(now, business.timezone), -(days - 1));
+    // Include a full UTC day of padding so local midnight is covered for every supported timezone.
+    const from = new Date(new Date(`${start}T00:00:00.000Z`).getTime() - 86400000);
     const { data, error } = await supabase
       .from("appointments")
       .select("starts_at,service_name,service_price,status")
@@ -41,7 +55,7 @@ export async function GET() {
     const rows = [
       ["Fecha", "Servicio", "Importe", "Estado"],
       ...(data ?? []).map((item) => [
-        new Intl.DateTimeFormat("sv-SE", { timeZone: business.timezone, dateStyle: "short", timeStyle: "medium" }).format(new Date(item.starts_at)),
+        new Intl.DateTimeFormat("es-DO", { timeZone: business.timezone, dateStyle: "short", timeStyle: "medium" }).format(new Date(item.starts_at)),
         item.service_name,
         Number(item.service_price ?? 0).toFixed(2),
         item.status,
@@ -51,7 +65,7 @@ export async function GET() {
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="citafacilrd-reporte-90-dias.csv"',
+        "Content-Disposition": `attachment; filename="citafacilrd-reporte-${days}-dias.csv"`,
         "Cache-Control": "private, no-store",
       },
     });
