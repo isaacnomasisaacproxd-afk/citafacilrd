@@ -128,7 +128,9 @@ export async function POST(request: Request) {
       workingHours = data ?? [];
     }
 
-    const quotaRpc = admin.rpc as unknown as (
+    // Supabase client methods use the client instance as their `this` context.
+    // Keep the method bound when widening its generated TypeScript signature.
+    const quotaRpc = admin.rpc.bind(admin) as unknown as (
       name: string,
       args: Record<string, unknown>,
     ) => Promise<{ data: unknown; error: { message: string } | null }>;
