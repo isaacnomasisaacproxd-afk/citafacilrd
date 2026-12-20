@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, LayoutDashboard, Search, Settings2, Sparkles, Users, Watch, MessageSquareHeart } from "lucide-react";
+import { BarChart3, CalendarDays, CreditCard, ExternalLink, Headset, LayoutDashboard, Search, Settings2, Sparkles, Users, Watch, MessageSquareHeart } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { signOutAction } from "@/lib/actions/auth";
 
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/app/pagos", label: "Pagos", icon: CreditCard },
   { href: "/app/suscripcion", label: "Suscripción", icon: Sparkles },
   { href: "/app/feedback", label: "Feedback", icon: MessageSquareHeart },
+  { href: "/app/soporte", label: "Soporte", icon: Headset },
   { href: "/negocios", label: "Explorar negocios", icon: Search },
 ];
 
