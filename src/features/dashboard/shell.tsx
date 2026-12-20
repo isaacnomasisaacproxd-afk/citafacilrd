@@ -30,7 +30,7 @@ export function DashboardShell({ children, business }: { children: React.ReactNo
       </div>
     </aside>
     <div className="lg:pl-64">
-      <header className="sticky top-0 z-10 border-b border-[#e4ebe2] bg-white/90 px-4 py-3 backdrop-blur sm:px-7 lg:hidden"><div className="flex items-center justify-between"><BrandMark /><Link href={`/${business.slug}`} className="text-sm font-medium text-[#266545]">Página pública</Link></div><nav className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Navegación">{navItems.map(({ href, label }) => <Link key={href} href={href} className="shrink-0 rounded-full border border-[#e4ebe2] px-3 py-1.5 text-xs text-[#51695b]">{label}</Link>)}</nav></header>
+      <header className="sticky top-0 z-10 border-b border-[#e4ebe2] bg-white/90 px-4 py-3 backdrop-blur sm:px-7 lg:hidden"><div className="flex items-center justify-between gap-3"><BrandMark /><div className="flex items-center gap-3"><Link href={`/${business.slug}`} className="text-xs font-medium text-[#266545]">Página pública</Link><form action={signOutAction}><button type="submit" className="rounded-full border border-[#e4ebe2] px-3 py-1.5 text-xs font-semibold text-[#5b7063] hover:bg-[#f5f7f3]">Salir</button></form></div></div><nav className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Navegación">{navItems.map(({ href, label }) => <Link key={href} href={href} className="shrink-0 rounded-full border border-[#e4ebe2] px-3 py-1.5 text-xs text-[#51695b]">{label}</Link>)}</nav></header>
       <main className="mx-auto min-h-screen max-w-7xl px-4 py-7 sm:px-7 sm:py-9">{children}</main>
     </div>
   </div>;
