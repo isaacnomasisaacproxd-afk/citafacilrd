@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export type PaymentState = { status: "idle" | "success" | "error"; message: string };
 
 export async function recordPaymentAction(businessId: string, _prev: PaymentState, formData: FormData): Promise<PaymentState> {
-  const parsed = z.object({ appointmentId: z.uuid(), amount: z.coerce.number().positive().max(99999999), kind: z.enum(["deposit", "balance", "full", "refund"]), method: z.enum(["cash", "card_pos", "bank_transfer", "payment_link", "azul", "cardnet", "paypal"]), reference: z.string().trim().max(120), notes: z.string().trim().max(500) }).safeParse({ appointmentId: formData.get("appointmentId"), amount: formData.get("amount"), kind: formData.get("kind"), method: formData.get("method"), reference: formData.get("reference") ?? "", notes: formData.get("notes") ?? "" });
+  const parsed = z.object({ appointmentId: z.uuid(), amount: z.coerce.number().positive().max(99999999), kind: z.enum(["deposit", "balance", "full", "refund"]), method: z.enum(["cash", "bank_transfer"]), reference: z.string().trim().max(120), notes: z.string().trim().max(500) }).safeParse({ appointmentId: formData.get("appointmentId"), amount: formData.get("amount"), kind: formData.get("kind"), method: formData.get("method"), reference: formData.get("reference") ?? "", notes: formData.get("notes") ?? "" });
   if (!z.uuid().safeParse(businessId).success || !parsed.success) return { status: "error", message: "Revisa los datos del pago." };
   try {
     const actor = await requireBusinessManager(businessId);
