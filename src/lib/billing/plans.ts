@@ -17,16 +17,18 @@ export type Plan = {
   priceUsd: number | null;
   maxEmployees: number | null;
   maxAppointments: number | null;
-  features: Record<string, boolean>;
+  features: Record<string, boolean | number>;
 };
 
 export const MONTH_OPTIONS = [1, 3, 6, 12] as const;
 
 export function toPlan(row: PlanInput): Plan {
-  const features: Record<string, boolean> = {};
+  const features: Record<string, boolean | number> = {};
   if (typeof row.features === "object" && row.features !== null && !Array.isArray(row.features)) {
     for (const [key, value] of Object.entries(row.features as Record<string, unknown>)) {
-      features[key] = value === true;
+      if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) {
+        features[key] = value;
+      }
     }
   }
   return {
@@ -64,6 +66,7 @@ const FEATURE_LABELS: Array<[string, string]> = [
   ["page_customization", "Página pública personalizable"],
   ["advanced_reports", "Reportes avanzados"],
   ["priority_support", "Soporte prioritario"],
+  ["chatbot", "Chatbot con inteligencia artificial para atender consultas de clientes"],
 ];
 
 export function planHighlights(plan: Plan): string[] {
@@ -77,7 +80,13 @@ export function planHighlights(plan: Plan): string[] {
   );
   items.push(plan.maxAppointments === null ? "Citas ilimitadas cada mes" : `Hasta ${plan.maxAppointments} citas al mes`);
   for (const [key, label] of FEATURE_LABELS) {
-    if (plan.features[key]) items.push(label);
+    if (plan.features[key] === true) items.push(label);
   }
+
+  const chatbotLimit = plan.features.chatbot_monthly_messages;
+  if (plan.features.chatbot === true && typeof chatbotLimit === "number" && chatbotLimit > 0) {
+    items.push(`Hasta ${chatbotLimit.toLocaleString("es-DO")} mensajes del chatbot al mes`);
+  }
+
   return items;
 }
