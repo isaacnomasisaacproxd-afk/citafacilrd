@@ -52,9 +52,10 @@ export async function GET(request: Request) {
       .limit(10000);
     if (error) return NextResponse.json({ error: "No se pudo generar el reporte." }, { status: 500 });
 
+    const inWindow = (data ?? []).filter((item) => localDateKey(new Date(item.starts_at), business.timezone) >= start);
     const rows = [
       ["Fecha", "Servicio", "Importe", "Estado"],
-      ...(data ?? []).map((item) => [
+      ...inWindow.map((item) => [
         new Intl.DateTimeFormat("es-DO", { timeZone: business.timezone, dateStyle: "short", timeStyle: "medium" }).format(new Date(item.starts_at)),
         item.service_name,
         Number(item.service_price ?? 0).toFixed(2),
