@@ -24,7 +24,8 @@ export async function GET() {
       return NextResponse.json({ error: "La exportación de reportes está disponible en Premium." }, { status: 403 });
     }
 
-    const from = new Date();
+    const now = new Date();
+    const from = new Date(now);
     from.setDate(from.getDate() - 89);
     from.setHours(0, 0, 0, 0);
     const { data, error } = await supabase
@@ -32,6 +33,7 @@ export async function GET() {
       .select("starts_at,service_name,service_price,status")
       .eq("business_id", business.id)
       .gte("starts_at", from.toISOString())
+      .lte("starts_at", now.toISOString())
       .order("starts_at", { ascending: true })
       .limit(10000);
     if (error) return NextResponse.json({ error: "No se pudo generar el reporte." }, { status: 500 });
