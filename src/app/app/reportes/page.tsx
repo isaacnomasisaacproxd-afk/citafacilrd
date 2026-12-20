@@ -43,9 +43,9 @@ function addDays(key: string, days: number) {
 function labelDate(key: string) {
   return new Intl.DateTimeFormat("es-DO", { day: "2-digit", month: "short", timeZone: "UTC" }).format(new Date(`${key}T12:00:00Z`));
 }
-function Trend({ current, previous, suffix = "% vs. período anterior" }: { current: number; previous: number; suffix?: string }) {
+function Trend({ current, previous, suffix = "% vs. período anterior", points = false }: { current: number; previous: number; suffix?: string; points?: boolean }) {
   if (previous <= 0) return <span className="text-xs text-[#87928a]">Sin comparación anterior</span>;
-  const change = (current - previous) / previous * 100;
+  const change = points ? current - previous : (current - previous) / previous * 100;
   const Up = change >= 0 ? ArrowUpRight : ArrowDownRight;
   return <span className={`inline-flex items-center gap-1 text-xs font-semibold ${change >= 0 ? "text-[#28734b]" : "text-[#ad5b51]"}`}><Up size={14}/>{change > 0 ? "+" : ""}{change.toFixed(1)}{suffix}</span>;
 }
@@ -153,7 +153,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric title="Ingresos completados" value={formatDop(revenue)} note="Suma de citas completadas" icon={<CircleDollarSign size={18}/>} trend={<Trend current={revenue} previous={previousRevenue}/>}/>
           <Metric title="Citas recibidas" value={count(current.length)} note={`${count(previous.length)} en período anterior`} icon={<CalendarDays size={18}/>} trend={<Trend current={current.length} previous={previous.length}/>}/>
-          <Metric title="Tasa de finalización" value={`${completionRate.toFixed(1)}%`} note={`${count(completed.length)} citas completadas`} icon={<CheckCircle2 size={18}/>} trend={<Trend current={completionRate} previous={previousRate} suffix=" puntos vs. período anterior"/>}/>
+          <Metric title="Tasa de finalización" value={`${completionRate.toFixed(1)}%`} note={`${count(completed.length)} citas completadas`} icon={<CheckCircle2 size={18}/>} trend={<Trend current={completionRate} previous={previousRate} suffix=" puntos vs. período anterior" points/>}/>
           <Metric title="Ticket promedio" value={formatDop(averageTicket)} note="Por cita completada" icon={<CircleDollarSign size={18}/>} trend={<Trend current={averageTicket} previous={previousAverage}/>}/>
         </div>
 
