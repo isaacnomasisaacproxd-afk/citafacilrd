@@ -30,16 +30,19 @@ function emailContent(item: QueuedNotification): { subject: string; html: string
   const type = item.type;
   const subject = type.startsWith("reminder_")
     ? `Recordatorio de tu cita en ${business}`
+    : type === "booking_confirmed" ? `Tu cita en ${business} está confirmada`
+    : type === "booking_pending" ? `Recibimos tu solicitud de reserva en ${business}`
     : type === "cancelled" ? `Tu cita en ${business} fue cancelada`
     : type === "payment_confirmed" ? `Pago confirmado en ${business}`
     : type === "rescheduled" ? `Tu cita en ${business} fue actualizada`
     : `Información de tu cita en ${business}`;
   const intro = type === "reminder_24h" ? "Te recordamos que tienes una cita próximamente."
     : type === "reminder_2h" ? "Tu cita está programada para dentro de aproximadamente dos horas."
+    : type === "booking_confirmed" ? "¡Tu reserva está confirmada! Te esperamos."
     : type === "cancelled" ? "Te informamos que tu cita fue cancelada."
     : type === "payment_confirmed" ? "Hemos confirmado el pago relacionado con tu cita."
     : type === "rescheduled" ? "La fecha u hora de tu cita fue actualizada."
-    : type === "booking_pending" ? "Hemos recibido tu solicitud de reserva."
+    : type === "booking_pending" ? "Hemos recibido tu solicitud de reserva. Te avisaremos cuando quede confirmada."
     : "Aquí tienes una actualización sobre tu reserva.";
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#173b31"><h2>CitaFácil RD</h2><p>Hola ${customer},</p><p>${intro}</p><div style="padding:16px;background:#f3f7f1;border-radius:12px"><p><strong>Negocio:</strong> ${business}</p><p><strong>Servicio:</strong> ${service}</p>${when ? `<p><strong>Fecha:</strong> ${when}</p>` : ""}${paymentUrl ? `<p><a href="${escapeHtml(paymentUrl)}">Completar pago</a></p>` : ""}</div><p>Gracias por utilizar CitaFácil RD.</p></div>`;
   return { subject, html };
