@@ -27,8 +27,8 @@ export async function setServiceActiveAction(input: { businessId: string; servic
   try {
     await requireBusinessManager(parsed.data.businessId);
     const supabase = await createClient();
-    const { error } = await supabase.from("services").update({ active: parsed.data.active }).eq("id", parsed.data.serviceId).eq("business_id", parsed.data.businessId);
-    if (error) return { ok: false as const, message: "No se pudo actualizar el servicio." };
+    const { data, error } = await supabase.from("services").update({ active: parsed.data.active }).eq("id", parsed.data.serviceId).eq("business_id", parsed.data.businessId).select("id").maybeSingle();
+    if (error || !data) return { ok: false as const, message: "No se encontró el servicio en este negocio o no se pudo actualizar." };
     revalidatePath("/app/servicios"); revalidatePath("/app");
     return { ok: true as const, message: parsed.data.active ? "Servicio activado." : "Servicio desactivado." };
   } catch { return { ok: false as const, message: "No tienes permiso para editar este negocio." }; }
@@ -66,8 +66,8 @@ export async function setEmployeeActiveAction(input: { businessId: string; emplo
   try {
     await requireBusinessManager(parsed.data.businessId);
     const supabase = await createClient();
-    const { error } = await supabase.from("employees").update({ active: parsed.data.active }).eq("id", parsed.data.employeeId).eq("business_id", parsed.data.businessId);
-    if (error) return { ok: false as const, message: "No se pudo actualizar el profesional." };
+    const { data, error } = await supabase.from("employees").update({ active: parsed.data.active }).eq("id", parsed.data.employeeId).eq("business_id", parsed.data.businessId).select("id").maybeSingle();
+    if (error || !data) return { ok: false as const, message: "No se encontró el profesional en este negocio o no se pudo actualizar." };
     revalidatePath("/app/equipo"); revalidatePath("/app/horarios");
     return { ok: true as const, message: parsed.data.active ? "Profesional activado." : "Profesional desactivado." };
   } catch { return { ok: false as const, message: "No tienes permiso para editar este negocio." }; }
