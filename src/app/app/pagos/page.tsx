@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { CircleDollarSign } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { AppointmentStatusBadge } from "@/components/ui/status-badge";
@@ -15,7 +16,7 @@ export default async function PaymentsPage() {
     supabase.from("appointments").select("id,service_name,starts_at,service_price,customers(name)").eq("business_id", business.id).in("status", ["pending_payment", "confirmed"]).gte("starts_at", from).order("starts_at", { ascending: false }).limit(100),
   ]);
   return <div className="grid gap-6"><div><p className="section-eyebrow">Finanzas</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Pagos</h1><p className="mt-2 text-sm text-[#78867c]">Registra pagos y verifica las transferencias recibidas.</p></div>
-    <PaymentForm businessId={business.id} appointments={(appointments ?? []).map((item) => ({ ...item, customers: Array.isArray(item.customers) ? item.customers[0] ?? null : item.customers }))}/>
+    <PaymentForm businessId={business.id} timezone={business.timezone} initialIdempotencyKey={randomUUID()} appointments={(appointments ?? []).map((item) => ({ ...item, customers: Array.isArray(item.customers) ? item.customers[0] ?? null : item.customers }))}/>
     <Card className="overflow-hidden rounded-2xl"><div className="flex items-center gap-3 border-b border-[#edf1ec] px-5 py-4"><CircleDollarSign size={19} className="text-[#66836a]"/><div><h2 className="font-semibold">Movimientos recientes</h2><p className="mt-1 text-xs text-[#849087]">{payments?.length ?? 0} pagos registrados</p></div></div>{payments?.length ? <div className="divide-y divide-[#edf1ec]">{payments.map((payment) => {
       const appointment = Array.isArray(payment.appointments) ? payment.appointments[0] : payment.appointments;
       const customer = appointment?.customers && (Array.isArray(appointment.customers) ? appointment.customers[0] : appointment.customers);
