@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "mobile/**"
+      - "native/**"
       - ".github/workflows/mobile-android.yml"
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mobile
+        working-directory: native
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,19 +23,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: native/package-lock.json
       - name: Install dependencies
-        run: npm install
-      - name: Generate Android project
-        run: npx cap add android
-      - name: Sync Capacitor
-        run: npx cap sync android
+        run: npm ci
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+      - name: Generate Android project with Expo
+        run: npx expo prebuild --platform android --no-install --clean
       - name: Build debug APK
-        working-directory: mobile/android
+        working-directory: native/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -43,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: citafacilrd-android-debug-apk
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: native/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
