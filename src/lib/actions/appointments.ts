@@ -13,8 +13,8 @@ export async function changeAppointmentStatusAction(input: { businessId: string;
   try {
     const actor = await requireBusinessManager(parsed.data.businessId);
     const admin = createAdminClient();
-    const { error } = await admin.rpc("change_appointment_status", { p_actor: actor.id, p_appointment: parsed.data.appointmentId, p_to: parsed.data.to });
-    if (error) return { ok: false as const, message: "No se pudo actualizar la cita. Puede que el estado haya cambiado." };
+    const { data, error } = await admin.rpc("change_appointment_status", { p_actor: actor.id, p_appointment: parsed.data.appointmentId, p_to: parsed.data.to });
+    if (error || !data) return { ok: false as const, message: "No se pudo actualizar la cita. Puede que el estado haya cambiado." };
     revalidatePath("/app");
     revalidatePath("/app/agenda");
     return { ok: true as const, message: "El estado de la cita se actualizó." };
@@ -30,8 +30,8 @@ export async function rescheduleAppointmentAction(input: { businessId: string; a
   try {
     const actor = await requireBusinessManager(parsed.data.businessId);
     const admin = createAdminClient();
-    const { error } = await admin.rpc("reschedule_appointment", { p_actor: actor.id, p_appointment: parsed.data.appointmentId, p_new_start: parsed.data.newStart, p_new_employee: parsed.data.employeeId });
-    if (error) return { ok: false as const, message: "Ese horario ya no está disponible." };
+    const { data, error } = await admin.rpc("reschedule_appointment", { p_actor: actor.id, p_appointment: parsed.data.appointmentId, p_new_start: parsed.data.newStart, p_new_employee: parsed.data.employeeId });
+    if (error || !data) return { ok: false as const, message: "Ese horario ya no está disponible." };
     revalidatePath("/app/agenda");
     return { ok: true as const, message: "Cita reprogramada." };
   } catch (error) {
