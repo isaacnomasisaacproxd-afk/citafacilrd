@@ -52,6 +52,7 @@ export default async function DashboardPage() {
           .gte("starts_at", start.toISOString())
           .lt("starts_at", end.toISOString())
           .order("starts_at")
+          .order("id")
           .range(offset, offset + pageSize - 1);
         if (error) return null;
         for (const item of data ?? []) total += Number(item.service_price ?? 0);
