@@ -2,15 +2,14 @@ import Link from "next/link";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" aria-label="CitaFácilRD, inicio" className="inline-flex items-center">
-      <img
-        src="/brand/citafacilrd-logo.svg"
-        alt="CitaFácilRD"
-        width={300}
-        height={60}
-        className={compact ? "h-10 w-auto" : "h-12 w-auto sm:h-14"}
-        fetchPriority="high"
-      />
+    <Link
+      href="/"
+      aria-label="CitaFácilRD, inicio"
+      className={compact ? "inline-flex items-center text-xl font-extrabold tracking-tight" : "inline-flex items-center text-2xl font-extrabold tracking-tight sm:text-3xl"}
+    >
+      <span className="text-[#173b31]">Cita</span>
+      <span className="text-[#22a447]">Fácil</span>
+      <span className="text-[#173b31]">RD</span>
     </Link>
   );
 }
