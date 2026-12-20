@@ -70,11 +70,13 @@ export async function POST(request: Request) {
   const limited = await enforceApiRateLimit(request, "public_chatbot", 8, 5 * 60);
   if (limited) return limited;
 
-  if (process.env.OPENAI_CHATBOT_ENABLED !== "true") {
+  if (process.env.OPENAI_CHATBOT_ENABLED !== "true" && process.env.OPENAI_CHATBOT_ENABLED_PUBLIC !== "true") {
+    console.warn("public_chatbot_disabled", { primaryFlagSet: Boolean(process.env.OPENAI_CHATBOT_ENABLED), fallbackFlagSet: Boolean(process.env.OPENAI_CHATBOT_ENABLED_PUBLIC) });
     return privateJson({ message: "El asistente está en preparación. Puedes reservar directamente desde esta página." }, 503);
   }
 
   if (!process.env.OPENAI_API_KEY) {
+    console.error("public_chatbot_missing_openai_api_key");
     return privateJson({ message: "El asistente todavía no está configurado. Puedes reservar directamente desde esta página." }, 503);
   }
 
@@ -221,6 +223,8 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
+      const errorBody = await response.text().catch(() => "");
+      console.error("public_chatbot_openai_error", { status: response.status, body: errorBody.slice(0, 1200) });
       return privateJson({ message: "El asistente no pudo responder en este momento. Inténtalo de nuevo o reserva directamente." }, 502);
     }
 
@@ -255,7 +259,8 @@ export async function POST(request: Request) {
       answer,
       quota: { used: quota.data.used, limit: quota.data.limit },
     });
-  } catch {
+  } catch (error) {
+    console.error("public_chatbot_unhandled_error", error instanceof Error ? { name: error.name, message: error.message } : String(error));
     return privateJson({ message: "El asistente está temporalmente no disponible. Puedes reservar directamente desde esta página." }, 503);
   }
 }
