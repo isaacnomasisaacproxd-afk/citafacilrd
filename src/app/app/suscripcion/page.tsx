@@ -69,16 +69,22 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   const planById = new Map(plans.map((plan) => [plan.id, plan]));
 
   let current: PlanState | null = null;
+  let planLoadError = false;
   let bankInstructions: string | null = null;
   try {
     const admin = createAdminClient();
     const loose = admin as unknown as LooseRpc;
-    const { data } = await loose.rpc("business_plan", { p_business: business.id });
-    current = data && typeof data === "object" ? (data as PlanState) : null;
+    const { data, error } = await loose.rpc("business_plan", { p_business: business.id });
+    if (error || !data || typeof data !== "object") {
+      planLoadError = true;
+    } else {
+      current = data as PlanState;
+    }
     const { data: settings } = await admin.from("platform_settings").select("bank_instructions").eq("id", true).maybeSingle();
     bankInstructions = settings?.bank_instructions?.trim() || null;
   } catch {
     current = null;
+    planLoadError = true;
   }
 
   const { data: payments } = await supabase
@@ -92,7 +98,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   const notice = NOTICES[noticeKey];
   const ref = first(params.ref).replace(/[^A-Za-z0-9:_|.-]/g, "").slice(0, 80);
   const enabled = paypalConfigured();
-  const state = current?.state ?? "active";
+  const state = planLoadError ? "unknown" : current?.state ?? "active";
 
   return (
     <div className="grid gap-6">
@@ -114,11 +120,16 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           <ShieldCheck className="text-[#2f7a57]" size={22} />
           <div>
             <p className="text-sm text-[#78867c]">Plan actual</p>
-            <p className="text-xl font-semibold">{current?.plan_name ?? "Gratis"}</p>
+            <p className="text-xl font-semibold">{planLoadError ? "No disponible" : current?.plan_name ?? "Gratis"}</p>
           </div>
-          <span className="ml-auto rounded-full bg-[#edf4ed] px-3 py-1 text-xs font-semibold text-[#2f6b4d]">{STATE_LABEL[state] ?? "Al día"}</span>
+          <span className="ml-auto rounded-full bg-[#edf4ed] px-3 py-1 text-xs font-semibold text-[#2f6b4d]">{planLoadError ? "No verificado" : STATE_LABEL[state] ?? "Al día"}</span>
         </div>
-        {current?.period_end && (
+        {planLoadError && (
+          <p role="alert" className="mt-3 rounded-xl bg-[#fdf2e3] px-3 py-2 text-sm text-[#7a4b0c]">
+            No pudimos verificar tu plan en este momento. Tus beneficios no han sido modificados; recarga la página o inténtalo más tarde.
+          </p>
+        )}
+        {!planLoadError && current?.period_end && (
           <p className="mt-3 text-sm text-[#5b7063]">
             Vence el <strong>{day.format(new Date(current.period_end))}</strong>
             {state === "grace" && current.grace_until ? `. Gracia hasta el ${day.format(new Date(current.grace_until))}.` : "."}
