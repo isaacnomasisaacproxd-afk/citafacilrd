@@ -225,11 +225,29 @@ export async function POST(request: Request) {
     }
 
     const result: unknown = await response.json();
+    // The raw Responses API returns text inside output[].content[].output_text.
+    // output_text is a convenience property of some SDKs, not a guaranteed REST field.
     const resultSchema = z.object({
       output_text: z.string().optional(),
+      output: z.array(z.object({
+        type: z.string().optional(),
+        content: z.array(z.object({
+          type: z.string().optional(),
+          text: z.string().optional(),
+        })).optional(),
+      })).optional(),
     });
-    const answer = resultSchema.safeParse(result).success
-      ? resultSchema.parse(result).output_text?.trim()
+    const parsedResult = resultSchema.safeParse(result);
+    const answer = parsedResult.success
+      ? (
+          parsedResult.data.output_text
+          ?? parsedResult.data.output
+            ?.filter((item) => item.type === "message")
+            .flatMap((item) => item.content ?? [])
+            .filter((part) => part.type === "output_text")
+            .map((part) => part.text ?? "")
+            .join("\\n")
+        )?.trim()
       : undefined;
 
     if (!answer) return privateJson({ message: "No pude preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
