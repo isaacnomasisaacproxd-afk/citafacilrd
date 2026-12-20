@@ -67,6 +67,8 @@ function privateJson(body: unknown, status = 200) {
 }
 
 export async function POST(request: Request) {
+  let releaseQuotaReservation: (() => Promise<void>) | null = null;
+  let stage = "rate_limit";
   const limited = await enforceApiRateLimit(request, "public_chatbot", 8, 5 * 60);
   if (limited) return limited;
 
@@ -89,6 +91,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return privateJson({ message: "Escribe un mensaje válido e inténtalo de nuevo." }, 400);
 
   try {
+    stage = "business_lookup";
     const admin = createAdminClient();
     const { data: business, error: businessError } = await admin
       .from("businesses")
@@ -101,6 +104,7 @@ export async function POST(request: Request) {
       return privateJson({ message: "Este negocio no está disponible para consultas." }, 404);
     }
 
+    stage = "business_catalog";
     const [{ data: services, error: servicesError }, { data: employees, error: employeesError }, { data: settings }] = await Promise.all([
       admin.from("services")
         .select("name,description,price,duration_minutes,cancellation_policy,deposit_mode,deposit_value")
@@ -130,6 +134,7 @@ export async function POST(request: Request) {
 
     // Supabase client methods use the client instance as their `this` context.
     // Keep the method bound when widening its generated TypeScript signature.
+    stage = "quota_consume";
     const quotaRpc = admin.rpc.bind(admin) as unknown as (
       name: string,
       args: Record<string, unknown>,
@@ -152,6 +157,21 @@ export async function POST(request: Request) {
           : "El asistente no está disponible en este momento.";
       return privateJson({ message, quota: quota.success ? { used: quota.data.used, limit: quota.data.limit } : undefined }, 429);
     }
+
+    let quotaReserved = true;
+    releaseQuotaReservation = async () => {
+      if (!quotaReserved) return;
+      quotaReserved = false;
+      const releaseRpc = admin.rpc.bind(admin) as unknown as (
+        name: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: unknown; error: { message: string } | null }>;
+      const { error } = await releaseRpc("chatbot_release", {
+        p_business: business.id,
+        p_channel: "web",
+      });
+      if (error) console.error("public_chatbot_quota_release_failed", { message: error.message });
+    };
 
     const context = {
       business: {
@@ -191,6 +211,7 @@ export async function POST(request: Request) {
       weekday_convention: "0=domingo, 1=lunes, 2=martes, 3=miércoles, 4=jueves, 5=viernes, 6=sábado",
     };
 
+    stage = "openai_request";
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
@@ -227,9 +248,12 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "");
       console.error("public_chatbot_openai_error", { status: response.status, body: errorBody.slice(0, 1200) });
+      await releaseQuotaReservation?.();
+      releaseQuotaReservation = null;
       return privateJson({ message: "El asistente no pudo responder en este momento. Inténtalo de nuevo o reserva directamente." }, 502);
     }
 
+    stage = "openai_response_parse";
     const result: unknown = await response.json();
     // The raw Responses API returns text inside output[].content[].output_text.
     // output_text is a convenience property of some SDKs, not a guaranteed REST field.
@@ -256,13 +280,23 @@ export async function POST(request: Request) {
         )?.trim()
       : undefined;
 
-    if (!answer) return privateJson({ message: "No pude preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
+    if (!answer) {
+      await releaseQuotaReservation?.();
+      releaseQuotaReservation = null;
+      return privateJson({ message: "No pude preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
+    }
+    releaseQuotaReservation = null;
     return privateJson({
       answer,
       quota: { used: quota.data.used, limit: quota.data.limit },
     });
   } catch (error) {
-    console.error("public_chatbot_unhandled_error", error instanceof Error ? { name: error.name, message: error.message } : String(error));
+    console.error("public_chatbot_unhandled_error", { stage, ...(error instanceof Error ? { name: error.name, message: error.message } : { message: String(error) }) });
+    if (releaseQuotaReservation) {
+      try { await releaseQuotaReservation(); } catch (releaseError) {
+        console.error("public_chatbot_quota_release_unhandled", releaseError instanceof Error ? releaseError.message : String(releaseError));
+      }
+    }
     return privateJson({ message: "El asistente está temporalmente no disponible. Puedes reservar directamente desde esta página." }, 503);
   }
 }
