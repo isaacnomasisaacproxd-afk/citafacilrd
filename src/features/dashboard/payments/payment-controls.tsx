@@ -8,8 +8,8 @@ import { recordPaymentAction, verifyPaymentAction } from "@/lib/actions/payments
 
 type AppointmentOption = { id: string; service_name: string; starts_at: string; service_price: number; customers: { name: string } | null };
 
-export function PaymentForm({ businessId, appointments }: { businessId: string; appointments: AppointmentOption[] }) {
-  const [state, action, pending] = useActionState(recordPaymentAction.bind(null, businessId), { status: "idle" as const, message: "", idempotencyKey: crypto.randomUUID() });
+export function PaymentForm({ businessId, appointments, initialIdempotencyKey }: { businessId: string; appointments: AppointmentOption[]; initialIdempotencyKey: string }) {
+  const [state, action, pending] = useActionState(recordPaymentAction.bind(null, businessId), { status: "idle" as const, message: "", idempotencyKey: initialIdempotencyKey });
   return <form action={action} className="grid gap-4 rounded-2xl border border-[#e3eae2] bg-white p-5 sm:grid-cols-2"><input type="hidden" name="idempotencyKey" value={state.idempotencyKey}/><div className="sm:col-span-2"><h2 className="font-semibold text-[#1d4636]">Registrar pago</h2><p className="mt-1 text-sm text-[#77857c]">Registra un pago recibido fuera de línea.</p></div>
     <label className="grid gap-1.5 text-sm font-semibold text-[#345c4a] sm:col-span-2">Cita<select name="appointmentId" required defaultValue="" className="min-h-11 rounded-xl border border-[#dce5dc] bg-white px-3 text-sm font-normal"><option value="" disabled>Selecciona una cita</option>{appointments.map((item) => <option key={item.id} value={item.id}>{item.customers?.name ?? "Cliente"} · {item.service_name} · {new Intl.DateTimeFormat("es-DO",{dateStyle:"short",timeStyle:"short"}).format(new Date(item.starts_at))}</option>)}</select></label>
     <TextField name="amount" label="Monto (DOP)" type="number" min="0.01" step="0.01" placeholder="1000" required/>
