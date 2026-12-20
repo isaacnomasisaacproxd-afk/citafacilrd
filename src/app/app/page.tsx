@@ -1,40 +1,86 @@
 import Link from "next/link";
+import { fromZonedTime } from "date-fns-tz";
 import { ArrowRight, CalendarDays, CircleDollarSign, Clock3, Users } from "lucide-react";
 import { AppointmentStatusBadge } from "@/components/ui/status-badge";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { getCurrentBusiness } from "@/features/dashboard/business-context";
-import { formatBusinessTime, formatDop } from "@/lib/format";
+import { formatBusinessTime, formatDop, isValidTimezone } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const { supabase, business } = await getCurrentBusiness();
-  const start = new Date();
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-  const [appointments, services, employees] = await Promise.all([
-    supabase.from("appointments").select("id,service_name,service_price,starts_at,status,customers(name),employees(name)").eq("business_id", business.id).gte("starts_at", start.toISOString()).lt("starts_at", end.toISOString()).order("starts_at").limit(8),
+  const timezone = isValidTimezone(business.timezone) ? business.timezone : "America/Santo_Domingo";
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "01";
+  const localDate = `${part("year")}-${part("month")}-${part("day")}`;
+  const nextLocalDate = new Date(`${localDate}T12:00:00.000Z`);
+  nextLocalDate.setUTCDate(nextLocalDate.getUTCDate() + 1);
+  const nextDate = nextLocalDate.toISOString().slice(0, 10);
+  const start = fromZonedTime(`${localDate}T00:00:00`, timezone);
+  const end = fromZonedTime(`${nextDate}T00:00:00`, timezone);
+
+  const [appointments, appointmentCount, sales, services, employees] = await Promise.all([
+    supabase.from("appointments")
+      .select("id,service_name,service_price,starts_at,status,customers(name),employees(name)")
+      .eq("business_id", business.id)
+      .gte("starts_at", now.toISOString())
+      .lt("starts_at", end.toISOString())
+      .order("starts_at")
+      .limit(8),
+    supabase.from("appointments")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", business.id)
+      .gte("starts_at", start.toISOString())
+      .lt("starts_at", end.toISOString()),
+    (async () => {
+      let total = 0;
+      let offset = 0;
+      const pageSize = 500;
+      while (true) {
+        const { data, error } = await supabase.from("appointments")
+          .select("id,service_price")
+          .eq("business_id", business.id)
+          .eq("status", "completed")
+          .gte("starts_at", start.toISOString())
+          .lt("starts_at", end.toISOString())
+          .order("starts_at")
+          .range(offset, offset + pageSize - 1);
+        if (error) return null;
+        for (const item of data ?? []) total += Number(item.service_price ?? 0);
+        if (!data || data.length < pageSize) break;
+        offset += pageSize;
+      }
+      return total;
+    })(),
     supabase.from("services").select("id", { count: "exact", head: true }).eq("business_id", business.id).eq("active", true),
     supabase.from("employees").select("id", { count: "exact", head: true }).eq("business_id", business.id).eq("active", true),
   ]);
   const todayAppointments = appointments.data ?? [];
-  const sales = todayAppointments.filter((item) => item.status === "completed").reduce((sum, item) => sum + Number(item.service_price), 0);
 
   return <div className="grid gap-7">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Panel de negocio</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#173d31]">Buenos días</h1><p className="mt-1 text-sm text-[#78867c]">Aquí tienes el resumen de {business.name} para hoy.</p></div>{business.status === "active" && <ButtonLink href={`/${business.slug}`} target="_blank" variant="secondary" className="rounded-full">Ver página pública <ArrowRight size={15}/></ButtonLink>}</div>
     {business.status !== "active" && <div className="rounded-2xl border border-[#f0e2b8] bg-[#fff9e9] px-5 py-4 text-sm text-[#806b32]"><p className="font-semibold">Tu negocio está {business.status === "pending" ? "pendiente de aprobación" : "suspendido"}.</p><p className="mt-1">Podrás compartir tu página cuando el equipo de CitaFácilRD active el negocio.</p></div>}
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <SummaryCard title="Citas de hoy" value={String(todayAppointments.length)} detail="Agenda del día" icon={<CalendarDays size={18}/>} />
+      <SummaryCard title="Citas de hoy" value={String(appointmentCount.count ?? 0)} detail="Agenda del día" icon={<CalendarDays size={18}/>} />
       <SummaryCard title="Servicios activos" value={String(services.count ?? 0)} detail="Disponibles para reservar" icon={<Clock3 size={18}/>} />
       <SummaryCard title="Equipo activo" value={String(employees.count ?? 0)} detail="Profesionales en agenda" icon={<Users size={18}/>} />
-      <SummaryCard title="Ventas completadas" value={formatDop(sales)} detail="Citas marcadas como completadas" icon={<CircleDollarSign size={18}/>} />
+      <SummaryCard title="Ventas completadas" value={sales === null ? "—" : formatDop(sales)} detail={sales === null ? "No se pudieron cargar los importes" : "Citas marcadas como completadas"} icon={<CircleDollarSign size={18}/>} />
     </div>
     <Card className="overflow-hidden rounded-2xl"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf1ec] px-5 py-4"><div><h2 className="font-semibold text-[#1d4636]">Próximas citas de hoy</h2><p className="mt-1 text-xs text-[#7d8981]">Las citas se muestran en la zona horaria de tu negocio.</p></div><Link href="/app/agenda" className="text-sm font-semibold text-[#286846]">Abrir agenda</Link></div>{todayAppointments.length ? <div className="divide-y divide-[#edf1ec]">{todayAppointments.map((appointment) => {
       const customer = Array.isArray(appointment.customers) ? appointment.customers[0] : appointment.customers;
       const employee = Array.isArray(appointment.employees) ? appointment.employees[0] : appointment.employees;
-      return <div key={appointment.id} className="grid gap-3 px-5 py-4 sm:grid-cols-[100px_1fr_auto] sm:items-center"><p className="text-sm font-semibold text-[#286846]">{new Intl.DateTimeFormat("es-DO", { timeZone: business.timezone, hour: "numeric", minute: "2-digit" }).format(new Date(appointment.starts_at))}</p><div><p className="font-semibold text-[#294a37]">{customer?.name ?? "Cliente"} · {appointment.service_name}</p><p className="mt-1 text-xs text-[#849087]">{employee?.name ?? "Profesional"} · {formatDop(Number(appointment.service_price))}</p></div><AppointmentStatusBadge status={appointment.status}/></div>;
-    })}</div> : <div className="px-5 py-12 text-center"><CalendarDays className="mx-auto text-[#96aa98]" size={25}/><p className="mt-3 font-medium text-[#435c4b]">Todavía no hay citas para hoy</p><p className="mt-1 text-sm text-[#849087]">Comparte tu enlace para que tus clientes reserven en línea.</p><Link href={`/${business.slug}`} className="mt-4 inline-flex text-sm font-semibold text-[#286846]">Ver mi página pública</Link></div>}</Card>
-    {todayAppointments.length > 0 && <p className="text-xs text-[#89948c]">Última actualización · {formatBusinessTime(new Date().toISOString(), business.timezone)}</p>}
+      return <div key={appointment.id} className="grid gap-3 px-5 py-4 sm:grid-cols-[100px_1fr_auto] sm:items-center"><p className="text-sm font-semibold text-[#286846]">{new Intl.DateTimeFormat("es-DO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(appointment.starts_at))}</p><div><p className="font-semibold text-[#294a37]">{customer?.name ?? "Cliente"} · {appointment.service_name}</p><p className="mt-1 text-xs text-[#849087]">{employee?.name ?? "Profesional"} · {formatDop(Number(appointment.service_price))}</p></div><AppointmentStatusBadge status={appointment.status}/></div>;
+    })}</div> : <div className="px-5 py-12 text-center"><CalendarDays className="mx-auto text-[#96aa98]" size={25}/><p className="mt-3 font-medium text-[#435c4b]">No hay citas próximas para hoy</p><p className="mt-1 text-sm text-[#849087]">Comparte tu enlace para que tus clientes reserven en línea.</p><Link href={`/${business.slug}`} className="mt-4 inline-flex text-sm font-semibold text-[#286846]">Ver mi página pública</Link></div>}
+    </Card>
+    {todayAppointments.length > 0 && <p className="text-xs text-[#89948c]">Última actualización · {formatBusinessTime(new Date().toISOString(), timezone)}</p>}
   </div>;
 }
 
