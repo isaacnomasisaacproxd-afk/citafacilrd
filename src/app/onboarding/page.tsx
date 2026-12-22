@@ -6,6 +6,7 @@ import { OnboardingForm } from "@/features/onboarding/onboarding-form";
 import { requireUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Configura tu negocio | CitaFácilRD" };
 
 export default async function OnboardingPage() {
