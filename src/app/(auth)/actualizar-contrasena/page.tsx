@@ -4,6 +4,7 @@ import { UpdatePasswordForm } from "@/components/auth/password-reset-form";
 import { requireUser } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: "Cambiar contraseña" };
+export const dynamic = "force-dynamic";
 
 export default async function UpdatePasswordPage() {
   await requireUser();
