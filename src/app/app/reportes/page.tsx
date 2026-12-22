@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowDownRight, ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDollarSign, Clock3, Download, FileText, Users, XCircle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
