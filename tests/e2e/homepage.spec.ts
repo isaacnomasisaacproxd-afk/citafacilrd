@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-test("homepage renders its main content", async ({ page }) => {
+test("homepage renders its main content and responsive navigation", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("main")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeAttached();
+
+  if (testInfo.project.name.includes("mobile")) {
+    await expect(page.getByRole("link", { name: "Negocios", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Planes", exact: true }).first()).toBeVisible();
+  } else {
+    await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
+  }
 });
 
 test("homepage exposes the primary booking and plans links", async ({ page }) => {
