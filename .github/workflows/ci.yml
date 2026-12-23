@@ -6,11 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+# CI must never write to the repository or push commits from a workflow run.
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,10 +28,11 @@ jobs:
       - name: Use project npm version
         run: npm install --global npm@11.19.1
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Dependency security gate
         run: npm audit --audit-level=high
       - name: Dependency audit summary
+        if: always()
         run: |
           npm audit --json > npm-audit.json || true
           node -e 'const a=require("./npm-audit.json"); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities ?? {}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x === "string" ? x : {title:x.title,url:x.url,range:x.range})}))}, null, 2))'
@@ -40,3 +42,10 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+        env:
+          # Dummy values only for build-time rendering. Production secrets remain in Vercel.
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          RATE_LIMIT_SECRET: ci-only-placeholder-secret-not-for-production
+          OPENAI_CHATBOT_ENABLED: "false"
