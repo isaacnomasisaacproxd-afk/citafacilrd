@@ -149,6 +149,19 @@ export async function POST(request: Request) {
       return privateJson({ message, quota: quota.success ? { used: quota.data.used, limit: quota.data.limit } : undefined }, 429);
     }
 
+    // Refund the monthly message if the provider fails after quota consumption.
+    const releaseQuota = async () => {
+      try {
+        const { error } = await admin.rpc("chatbot_release", {
+          p_business: business.id,
+          p_channel: "web",
+        });
+        if (error) console.error("Chatbot quota release failed.");
+      } catch {
+        console.error("Chatbot quota release failed.");
+      }
+    };
+
     const context = {
       business: {
         name: business.name,
@@ -187,7 +200,9 @@ export async function POST(request: Request) {
       weekday_convention: "0=domingo, 1=lunes, 2=martes, 3=miércoles, 4=jueves, 5=viernes, 6=sábado",
     };
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    let response: Response;
+    try {
+      response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -218,13 +233,24 @@ export async function POST(request: Request) {
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(25_000),
-    });
+      });
+    } catch {
+      await releaseQuota();
+      return privateJson({ message: "El asistente está temporalmente no disponible. Puedes reservar directamente desde esta página." }, 503);
+    }
 
     if (!response.ok) {
+      await releaseQuota();
       return privateJson({ message: "El asistente no pudo responder en este momento. Inténtalo de nuevo o reserva directamente." }, 502);
     }
 
-    const result: unknown = await response.json();
+    let result: unknown;
+    try {
+      result = await response.json();
+    } catch {
+      await releaseQuota();
+      return privateJson({ message: "El asistente no pudo preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
+    }
     const resultSchema = z.object({
       output_text: z.string().optional(),
     });
@@ -232,7 +258,10 @@ export async function POST(request: Request) {
       ? resultSchema.parse(result).output_text?.trim()
       : undefined;
 
-    if (!answer) return privateJson({ message: "No pude preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
+    if (!answer) {
+      await releaseQuota();
+      return privateJson({ message: "No pude preparar una respuesta. Puedes reservar directamente desde esta página." }, 502);
+    }
     return privateJson({
       answer,
       quota: { used: quota.data.used, limit: quota.data.limit },
