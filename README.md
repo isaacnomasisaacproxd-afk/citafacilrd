@@ -96,7 +96,7 @@ URLs de despliegue: _pendientes_.
 
 ## Asistente web con IA (OpenAI)
 
-El asistente aparece en las páginas públicas de los negocios activos. Responde preguntas sobre catálogo, precios, duración, profesionales, horarios semanales y políticas usando datos actuales de Supabase. Para confirmar una fecha concreta, el cliente debe continuar en el flujo normal de reservas; el asistente no crea, confirma, cambia ni cancela citas.
+El asistente puede mostrarse en las páginas públicas de los negocios activos cuando ambos interruptores de habilitación y aprobación de facturación están activados. Responde preguntas sobre catálogo, precios, duración, profesionales, horarios semanales y políticas usando datos actuales de Supabase. Para confirmar una fecha concreta, el cliente debe continuar en el flujo normal de reservas; el asistente no crea, confirma, cambia ni cancela citas.
 
 Variables privadas del servidor en Vercel:
 - `OPENAI_CHATBOT_ENABLED`: interruptor técnico del asistente.
