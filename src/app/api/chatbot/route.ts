@@ -72,7 +72,10 @@ export async function POST(request: Request) {
   const limited = await enforceApiRateLimit(request, "public_chatbot", 8, 5 * 60);
   if (limited) return limited;
 
-  if (process.env.OPENAI_CHATBOT_ENABLED !== "true" && process.env.OPENAI_CHATBOT_ENABLED_PUBLIC !== "true") {
+  if (
+    process.env.OPENAI_CHATBOT_BILLING_APPROVED !== "true" ||
+    (process.env.OPENAI_CHATBOT_ENABLED !== "true" && process.env.OPENAI_CHATBOT_ENABLED_PUBLIC !== "true")
+  ) {
     console.warn("public_chatbot_disabled", { primaryFlagSet: Boolean(process.env.OPENAI_CHATBOT_ENABLED), fallbackFlagSet: Boolean(process.env.OPENAI_CHATBOT_ENABLED_PUBLIC) });
     return privateJson({ message: "El asistente está en preparación. Puedes reservar directamente desde esta página." }, 503);
   }
