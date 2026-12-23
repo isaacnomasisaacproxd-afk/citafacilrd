@@ -99,7 +99,8 @@ URLs de despliegue: _pendientes_.
 El asistente aparece en las páginas públicas de los negocios activos. Responde preguntas sobre catálogo, precios, duración, profesionales, horarios semanales y políticas usando datos actuales de Supabase. Para confirmar una fecha concreta, el cliente debe continuar en el flujo normal de reservas; el asistente no crea, confirma, cambia ni cancela citas.
 
 Variables privadas del servidor en Vercel:
-- `OPENAI_CHATBOT_ENABLED`: debe permanecer en `false` hasta autorizar expresamente el inicio de llamadas facturables. Con `false`, no se muestra el widget y el endpoint no llama a OpenAI.
+- `OPENAI_CHATBOT_ENABLED` / `OPENAI_CHATBOT_ENABLED_PUBLIC`: interruptores técnicos para mostrar y permitir el asistente.
+- `OPENAI_CHATBOT_BILLING_APPROVED`: segunda autorización independiente. Debe ser `true` para permitir llamadas facturables; si falta o es `false`, el widget queda oculto y el endpoint rechaza solicitudes incluso si alguno de los otros interruptores está activado.
 - `OPENAI_API_KEY`: clave API de OpenAI. No usar prefijo `NEXT_PUBLIC_`, no subirla a GitHub y no compartirla en el chat.
 - `OPENAI_MODEL`: opcional; por defecto `gpt-6-luna`.
 
