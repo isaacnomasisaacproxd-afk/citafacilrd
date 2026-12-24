@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { HomeEffects } from "@/components/home/home-effects";
+import { QuickAssistant } from "@/components/quick-assistant";
 import { createClient } from "@/lib/supabase/server";
 import "@/components/home/home.css";
 
@@ -40,6 +41,7 @@ export default async function Home() {
   const businesses = await getBusinesses();
 
   return (
+    <>
     <div className="hm">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Instrument+Serif&display=swap" />
       <div className="bar" id="bar" aria-hidden="true" />
@@ -195,5 +197,15 @@ export default async function Home() {
       </div>
       <HomeEffects />
     </div>
+      <QuickAssistant
+        title="Asistente de CitaFácilRD"
+        className="bottom-24"
+        answers={[
+          { question: "Quiero reservar", answer: "Busca el negocio, elige el servicio y la hora.", href: "/negocios", linkText: "Buscar negocios" },
+          { question: "Tengo un negocio", answer: "Crea tu cuenta, añade tus servicios y horarios y comparte tu enlace.", href: "/registro", linkText: "Registrarme" },
+          { question: "¿Cuánto cuesta?", answer: "Puedes empezar gratis y cambiar de plan cuando quieras.", href: "/planes", linkText: "Ver planes" },
+        ]}
+      />
+    </>
   );
 }

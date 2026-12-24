@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, CircleDollarSign, Clock3, Users } from "lucid
 import { AppointmentStatusBadge } from "@/components/ui/status-badge";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
+import { ShareLink } from "@/components/share-link";
 import { getCurrentBusiness } from "@/features/dashboard/business-context";
 import { formatBusinessTime, formatDop, isValidTimezone } from "@/lib/format";
 
@@ -69,6 +70,7 @@ export default async function DashboardPage() {
   return <div className="grid gap-7">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Panel de negocio</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F3D47]">Buenos días</h1><p className="mt-1 text-sm text-[#3D6770]">Aquí tienes el resumen de {business.name} para hoy.</p></div>{business.status === "active" && <ButtonLink href={`/${business.slug}`} target="_blank" variant="secondary" className="rounded-full">Ver página pública <ArrowRight size={15}/></ButtonLink>}</div>
     {business.status !== "active" && <div className="rounded-2xl border border-[#f0e2b8] bg-[#fff9e9] px-5 py-4 text-sm text-[#806b32]"><p className="font-semibold">Tu negocio está {business.status === "pending" ? "pendiente de aprobación" : "suspendido"}.</p><p className="mt-1">Podrás compartir tu página cuando el equipo de CitaFácilRD active el negocio.</p></div>}
+    {business.status === "active" && <Card className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"><p className="text-sm font-semibold">Comparte tu página y recibe más reservas</p><ShareLink path={`/${business.slug}`} name={business.name} /></Card>}
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <SummaryCard title="Citas de hoy" value={String(appointmentCount.count ?? 0)} detail="Agenda del día" icon={<CalendarDays size={18}/>} />
       <SummaryCard title="Servicios activos" value={String(services.count ?? 0)} detail="Disponibles para reservar" icon={<Clock3 size={18}/>} />

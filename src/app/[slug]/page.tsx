@@ -4,6 +4,9 @@ import { ArrowRight, MapPin, Phone, Sparkles } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PublicBusinessChatbot } from "@/components/public-business-chatbot";
+import { QuickAssistant } from "@/components/quick-assistant";
+import { ShareLink } from "@/components/share-link";
+import { getPageSettings } from "@/features/page-settings/data";
 import { formatDop } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,16 +27,38 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PublicBusinessPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: business } = await supabase.from("businesses").select("id,name,slug,category,description,address,phone,whatsapp,timezone,tagline,brand_color").eq("slug", slug).eq("status", "active").maybeSingle();
+  const { data: business } = await supabase.from("businesses").select("id,name,slug,category,description,address,phone,whatsapp,timezone,tagline,brand_color,maps_url").eq("slug", slug).eq("status", "active").maybeSingle();
   if (!business) notFound();
   const { data: services } = await supabase.from("services").select("id,name,description,price,duration_minutes").eq("business_id", business.id).eq("active", true).order("name");
   const hasServices = (services?.length ?? 0) > 0;
+  const { settings } = await getPageSettings(business.id);
+  const light = settings?.cover_style === "claro";
+  const accent = settings?.accent ?? "#F59E7B";
+  // Texto legible sobre cualquier color elegido.
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16));
+  const accentText = r * 0.299 + g * 0.587 + b * 0.114 > 140 ? "#06222a" : "#ffffff";
+  const whatsapp = (business.whatsapp ?? "").replace(/\D/g, "");
+  const aiEnabled = process.env.OPENAI_CHATBOT_BILLING_APPROVED === "true" && (process.env.OPENAI_CHATBOT_ENABLED === "true" || process.env.OPENAI_CHATBOT_ENABLED_PUBLIC === "true");
+  const answers = [
+    { question: "Servicios y precios", answer: hasServices ? services!.map((s) => `${s.name}: ${formatDop(s.price)}, ${s.duration_minutes} min`).join("\n") : "El catálogo todavía se está preparando." },
+    { question: "¿Cómo reservo?", answer: "Elige un servicio, el día y la hora, y deja tus datos.", href: hasServices ? `/${business.slug}/reservar` : undefined, linkText: "Reservar" },
+    { question: "¿Dónde están?", answer: business.address ?? "El negocio no ha publicado su dirección." },
+    { question: "Contacto", answer: business.phone ?? business.whatsapp ?? "El negocio no ha publicado un teléfono." },
+  ];
+  const pill = "rounded-full border border-current px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5";
 
   return <main className="min-h-screen bg-[#F5F8FA]">
     <header className="border-b border-[#D5E3E6] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><Link href="/" className="text-sm font-semibold tracking-tight text-[#0F3D47]">CitaFácilRD</Link><span className="rounded-full bg-[#F5F8FA] px-3 py-1.5 text-xs font-medium text-[#3D6770]">Reserva directa</span></div></header>
-    <section className="relative overflow-hidden bg-[#0F3D47] text-white"><div className="absolute inset-0 opacity-25" style={{ background: `radial-gradient(circle at 80% 10%, ${business.brand_color ?? "#7F9EA5"}, transparent 34%)` }} /><div className="relative mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-end"><div><p className="text-sm font-semibold text-[#F59E7B]">{business.category}</p><h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">{business.name}</h1><p className="mt-4 max-w-2xl text-lg leading-8 text-white/75">{business.tagline ?? business.description ?? "Elige el servicio y encuentra el horario que mejor te convenga."}</p><div className="mt-6 flex flex-wrap gap-4 text-sm text-white/75">{business.address && <span className="flex items-center gap-2"><MapPin size={16} />{business.address}</span>}{business.phone && <a href={`tel:${business.phone}`} className="flex items-center gap-2 hover:text-white"><Phone size={16} />{business.phone}</a>}</div></div>{hasServices && <ButtonLink href={`/${business.slug}/reservar`} className="rounded-full bg-[#F59E7B] px-6 text-[#0F3D47] hover:bg-[#F59E7B]">Reservar ahora <ArrowRight size={17} /></ButtonLink>}</div></section>
+    {settings?.announcement && <p className="px-5 py-3 text-center text-sm font-semibold" style={{ background: accent, color: accentText }}>{settings.announcement}</p>}
+    <section className={`relative overflow-hidden ${light ? "bg-[#d5e3e6] text-[#0F3D47] [&_h1]:text-[#0F3D47] [&_p]:!text-[#0F3D47] [&_span]:text-[#0F3D47] [&_a]:text-[#0F3D47]" : "bg-[#0F3D47] text-white"} ${settings?.cover_style === "aurora" ? "cover-aurora" : ""}`}><div className="absolute inset-0 opacity-25" style={{ background: `radial-gradient(circle at 80% 10%, ${business.brand_color ?? "#7F9EA5"}, transparent 34%)` }} /><div className="relative mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-end"><div><p className="text-sm font-semibold text-[#F59E7B]">{business.category}</p><h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">{business.name}</h1><p className="mt-4 max-w-2xl text-lg leading-8 text-white/75">{business.tagline ?? business.description ?? "Elige el servicio y encuentra el horario que mejor te convenga."}</p><div className="mt-6 flex flex-wrap gap-4 text-sm text-white/75">{business.address && <span className="flex items-center gap-2"><MapPin size={16} />{business.address}</span>}{business.phone && <a href={`tel:${business.phone}`} className="flex items-center gap-2 hover:text-white"><Phone size={16} />{business.phone}</a>}</div></div>{hasServices && <ButtonLink href={`/${business.slug}/reservar`} className="rounded-full px-6" style={{ background: accent, color: accentText }}>{settings?.button_label ?? "Reservar ahora"} <ArrowRight size={17} /></ButtonLink>}</div></section>
+    <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 pt-6 text-[#0F3D47]">
+      {whatsapp.length >= 10 && <a className={pill} href={`https://wa.me/${whatsapp.length === 10 ? "1" : ""}${whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+      {business.maps_url?.startsWith("https://") && <a className={pill} href={business.maps_url} target="_blank" rel="noreferrer">Cómo llegar</a>}
+      {settings?.instagram && <a className={pill} href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noreferrer">Instagram</a>}
+      <ShareLink path={`/${business.slug}`} name={business.name} />
+    </div>
     <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Servicios</p><h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F3D47]">Encuentra lo que necesitas</h2></div><p className="text-sm text-[#3D6770]">Precios en pesos dominicanos</p></div>{hasServices ? <div className="mt-7 grid gap-4 md:grid-cols-2">{services!.map((service) => <Card key={service.id} className="rounded-2xl p-5"><div className="flex items-start justify-between gap-4"><div><h3 className="font-semibold text-[#0F3D47]">{service.name}</h3><p className="mt-1 text-sm text-[#3D6770]">{service.duration_minutes} minutos</p>{service.description && <p className="mt-3 text-sm leading-6 text-[#3D6770]">{service.description}</p>}</div><Sparkles size={19} className="shrink-0 text-[#3D6770]" /></div><div className="mt-5 flex items-center justify-between border-t border-[#F5F8FA] pt-4"><span className="text-lg font-semibold text-[#0F3D47]">{formatDop(service.price)}</span><Link href={`/${business.slug}/reservar?service=${service.id}`} className="text-sm font-semibold text-[#0F3D47] hover:underline">Elegir servicio</Link></div></Card>)}</div> : <Card className="mt-7 rounded-2xl p-6 text-sm text-[#3D6770]">Este negocio está preparando su catálogo de servicios. Vuelve pronto.</Card>}</section>
     <footer className="border-t border-[#D5E3E6] bg-white px-5 py-6 text-center text-xs text-[#7F9EA5]">Reservas en línea con CitaFácilRD · {business.timezone.replaceAll("_", " ")}</footer>
-    {process.env.OPENAI_CHATBOT_BILLING_APPROVED === "true" && (process.env.OPENAI_CHATBOT_ENABLED === "true" || process.env.OPENAI_CHATBOT_ENABLED_PUBLIC === "true") && <PublicBusinessChatbot businessSlug={business.slug} businessName={business.name} />}
+    {aiEnabled ? <PublicBusinessChatbot businessSlug={business.slug} businessName={business.name} /> : <QuickAssistant title={`Asistente de ${business.name}`} answers={answers} />}
   </main>;
 }

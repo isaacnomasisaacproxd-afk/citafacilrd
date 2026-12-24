@@ -236,3 +236,5 @@ body:not(:has(.hm)) main article:hover { translate: 0 -5px; }
 .auth-dark .logo { color: #F5F8FA !important; }
 .auth-dark::after { width: 220px; height: 220px; top: 3%; right: -30px; }
 @media (max-width: 760px) { .band::after { opacity: .25; } }
+.cover-aurora { background-image: linear-gradient(120deg, #06222a, #1d6673, #0F3D47, #06222a); background-size: 300% 300%; animation: aurora 12s ease infinite; }
+@keyframes aurora { 50% { background-position: 100% 50%; } }
