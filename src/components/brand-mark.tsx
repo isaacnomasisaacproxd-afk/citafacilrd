@@ -5,11 +5,12 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       aria-label="CitaFácilRD, inicio"
-      className={compact ? "inline-flex items-center text-xl font-extrabold tracking-tight" : "inline-flex items-center text-2xl font-extrabold tracking-tight sm:text-3xl"}
+      className={`logo inline-flex items-baseline font-semibold leading-none tracking-[-0.065em] text-[#0F3D47] ${compact ? "text-xl" : "text-[27px]"}`}
     >
-      <span className="text-[#173b31]">Cita</span>
-      <span className="text-[#22a447]">Fácil</span>
-      <span className="text-[#173b31]">RD</span>
+      citaf
+      <span className="relative after:absolute after:-top-[0.08em] after:left-[0.24em] after:h-[0.34em] after:w-[0.16em] after:rotate-[42deg] after:rounded-full after:bg-[#F59E7B] after:content-['']">a</span>
+      cil
+      <small className="ml-[5px] text-[11px] tracking-[0.08em] text-[#c9653f]">RD</small>
     </Link>
   );
 }

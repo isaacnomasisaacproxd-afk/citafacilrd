@@ -20,7 +20,7 @@ function cleanTerm(value: string | undefined, max = 60): string {
 }
 
 function safeColor(value: string | null): string {
-  return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#2f7a57";
+  return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#0F3D47";
 }
 
 export default async function BusinessDirectoryPage({ searchParams }: { searchParams: SearchParams }) {
@@ -48,7 +48,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
   const list = businesses ?? [];
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4] text-[#173b31]">
+    <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-5 sm:px-8">
         <BrandMark />
         <div className="flex items-center gap-2 sm:gap-3">
@@ -66,21 +66,21 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
 
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-4 pt-6 sm:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6a876c]">Explorar</p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-tight">Encuentra dónde reservar tu próxima cita</h1>
+        <h1 className="mt-3 max-w-2xl text-5xl leading-none [font-family:Georgia,serif]">Encuentra dónde reservar tu próxima cita</h1>
         <form action="/negocios" method="get" className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row" role="search">
           {category && <input type="hidden" name="categoria" value={category} />}
           <label className="relative flex-1">
             <span className="sr-only">Buscar negocios</span>
             <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7d8f84]" />
-            <input name="q" defaultValue={term} maxLength={60} placeholder="Nombre, tipo de servicio o dirección" className="min-h-12 w-full rounded-xl border border-[#d8e3d9] bg-white pl-10 pr-3 text-sm text-[#173b31]" />
+            <input name="q" defaultValue={term} maxLength={60} placeholder="Nombre, tipo de servicio o dirección" className="min-h-12 w-full rounded-xl border border-[#d8e3d9] bg-white pl-10 pr-3 text-sm text-[#0F3D47]" />
           </label>
-          <button type="submit" className="button-primary min-h-12 justify-center">Buscar</button>
+          <button type="submit" className="button-primary min-h-12 justify-center !bg-[#F59E7B] !text-[#0F3D47]">Buscar</button>
         </form>
         {categories.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2" aria-label="Categorías">
-            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>Todos</Link>
+            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>Todos</Link>
             {categories.map((item) => (
-              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#2f7a57] bg-[#eef6ee] text-[#1e6045]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>{item}</Link>
+              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>{item}</Link>
             ))}
           </nav>
         )}
@@ -97,7 +97,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((business) => (
-              <article key={business.id} className="flex flex-col rounded-3xl border border-[#e3eae2] bg-white p-5 shadow-[0_16px_40px_-32px_rgba(24,63,47,.32)]">
+              <article key={business.id} className="flex flex-col rounded-3xl border border-[#0F3D47]/10 bg-white p-5 transition duration-300 hover:-translate-y-1.5 hover:border-[#F59E7B] motion-reduce:transform-none shadow-[0_16px_40px_-32px_rgba(24,63,47,.32)]">
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white" style={{ backgroundColor: safeColor(business.brand_color) }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</span>
                   <div className="min-w-0">
@@ -107,7 +107,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
                 </div>
                 {(business.tagline || business.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#5b7063]">{business.tagline || business.description}</p>}
                 {business.address && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#78867c]"><MapPin size={14} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{business.address}</span></p>}
-                <ButtonLink href={`/${business.slug}`} className="mt-5 w-full">Ver servicios y reservar</ButtonLink>
+                <ButtonLink href={`/${business.slug}`} className="mt-5 w-full !bg-[#0F3D47]">Ver servicios y reservar</ButtonLink>
               </article>
             ))}
           </div>

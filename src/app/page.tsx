@@ -1,299 +1,199 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarCheck2,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  Clock3,
-  ShieldCheck,
-  Sparkles,
-  UsersRound,
-} from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { HomeEffects } from "@/components/home/home-effects";
+import { createClient } from "@/lib/supabase/server";
+import "@/components/home/home.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const steps = [
-  {
-    number: "01",
-    title: "Comparte tu enlace",
-    description:
-      "Tu negocio tiene una página clara con sus servicios, profesionales y horarios disponibles.",
-  },
-  {
-    number: "02",
-    title: "Recibe reservas",
-    description:
-      "Tus clientes eligen el servicio y la hora que les conviene, desde cualquier dispositivo.",
-  },
-  {
-    number: "03",
-    title: "Organiza tu día",
-    description:
-      "Consulta la agenda, confirma pagos y mantén tus horarios al día desde un solo lugar.",
-  },
+export const dynamic = "force-dynamic";
+
+const benefits = [
+  { who: "n", title: "Comparte tu enlace", text: "Tu página muestra servicios, profesionales y horarios disponibles.", color: "#3a8a96", card: "Tu enlace", rows: [["Corte clásico", "45 min"], ["Color y secado", "90 min"], ["Compartir enlace", "↗"]] },
+  { who: "c", title: "Reserva desde el celular", text: "Tus clientes eligen el servicio y la hora que les conviene.", color: "#F59E7B", card: "Elige tu hora", rows: [["9:00", "Ocupada"], ["10:00", "Ocupada"], ["12:00", "Disponible"]] },
+  { who: "n", title: "Organiza tu día", text: "Consulta la agenda, confirma pagos y mantén tus horarios al día.", color: "#8fb9c1", card: "Agenda de muestra", rows: [["María, 9:00", "Confirmada"], ["Ana, 10:00", "Anticipo"], ["12:00", "Libre"]] },
+  { who: "n", title: "Coordina tu equipo", text: "Asigna servicios y horarios a cada profesional.", color: "#c9775a", card: "Tu equipo", rows: [["Luis", "Corte"], ["Carla", "Color"], ["Asignar horario", "+"]] },
 ];
 
-const features = [
-  {
-    icon: CalendarDays,
-    title: "Una agenda que sí se entiende",
-    description: "Tus próximas citas, horarios y cambios en una vista sencilla.",
-  },
-  {
-    icon: UsersRound,
-    title: "Tu equipo, mejor coordinado",
-    description: "Asigna servicios y horarios a cada profesional de tu negocio.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Cada negocio en su espacio",
-    description: "La información de tu negocio se protege con permisos por cuenta.",
-  },
-];
-
-function AppointmentPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-[560px] lg:mr-0">
-      <div className="preview-glow" aria-hidden="true" />
-      <div className="preview-window relative overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_34px_90px_-35px_rgba(20,58,48,0.32)]">
-        <div className="flex items-center justify-between border-b border-[#eaf0eb] px-5 py-4 sm:px-7">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-2xl bg-[#eaf5ed] text-[#1c7258]">
-              <CalendarCheck2 size={20} strokeWidth={1.8} />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-[#173b31]">Agenda de muestra</p>
-              <p className="mt-0.5 text-xs text-[#819089]">Horarios en la zona de tu negocio</p>
-            </div>
-          </div>
-          <span className="rounded-full bg-[#f3f7f3] px-3 py-1.5 text-[11px] font-semibold text-[#507a65]">
-            Vista previa
-          </span>
-        </div>
-
-        <div className="grid grid-cols-[48px_1fr] px-5 py-5 sm:grid-cols-[64px_1fr] sm:px-7 sm:py-6">
-          <div className="flex flex-col gap-[34px] pt-1 text-[11px] font-medium text-[#9aa7a0]">
-            <span>9:00</span>
-            <span>10:00</span>
-            <span>11:00</span>
-            <span>12:00</span>
-          </div>
-          <div className="relative space-y-3 border-l border-dashed border-[#dbe5dd] pl-4 sm:pl-5">
-            <div className="rounded-2xl border border-[#e7efe8] bg-[#fbfdfb] p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[#183c31]">Corte clásico</p>
-                  <p className="mt-1 text-xs text-[#718178]">María González · Luis</p>
-                </div>
-                <span className="whitespace-nowrap rounded-full bg-[#eaf5ed] px-2.5 py-1 text-[10px] font-semibold text-[#217152]">
-                  Confirmada
-                </span>
-              </div>
-              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#829089]">
-                <Clock3 size={13} /> 9:00 – 9:45
-              </div>
-            </div>
-            <div className="rounded-2xl border border-[#edf0e4] bg-[#fcfcf6] p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[#183c31]">Color y secado</p>
-                  <p className="mt-1 text-xs text-[#718178]">Ana Martínez · Carla</p>
-                </div>
-                <span className="whitespace-nowrap rounded-full bg-[#f4f2da] px-2.5 py-1 text-[10px] font-semibold text-[#817331]">
-                  Anticipo pendiente
-                </span>
-              </div>
-              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#829089]">
-                <Clock3 size={13} /> 10:00 – 11:30
-              </div>
-            </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#d8e4da] bg-[#f8fbf7] px-4 py-3.5 text-xs text-[#829089]">
-              <span className="grid size-7 place-items-center rounded-xl bg-white text-[#39745c] shadow-sm">
-                <Check size={15} />
-              </span>
-              Próxima hora disponible: 12:00
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-[#eaf0eb] bg-[#fbfcfa] px-5 py-4 sm:px-7">
-          <div className="flex items-center gap-2 text-xs text-[#61746a]">
-            <span className="size-2 rounded-full bg-[#70b581]" />
-            Tu agenda, siempre al día
-          </div>
-          <span className="text-xs font-semibold text-[#1b7055]">DOP · Hora local</span>
-        </div>
-      </div>
-      <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-white/80 bg-white px-4 py-3 shadow-[0_16px_45px_-20px_rgba(20,58,48,0.28)] sm:flex">
-        <span className="grid size-9 place-items-center rounded-xl bg-[#eaf5ed] text-[#237251]">
-          <CheckCircle2 size={18} />
-        </span>
-        <div>
-          <p className="text-xs font-semibold text-[#183c31]">Nueva reserva</p>
-          <p className="mt-0.5 text-[11px] text-[#829089]">Confirmada en un instante</p>
-        </div>
-      </div>
-    </div>
-  );
+async function getBusinesses() {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("businesses")
+      .select("id,name,slug,category,address")
+      .eq("status", "active")
+      .order("name")
+      .limit(3);
+    return data ?? [];
+  } catch {
+    return [];
+  }
 }
 
-export default function Home() {
+const vars = (values: Record<string, string>) => values as React.CSSProperties;
+const words = "Salones · Barberías · Spas · Uñas · Estética · ".repeat(6);
+
+export default async function Home() {
+  const businesses = await getBusinesses();
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#173b31]">
-      <header className="relative z-10 mx-auto flex w-full max-w-[1320px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+    <div className="hm">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Instrument+Serif&display=swap" />
+      <div className="bar" id="bar" aria-hidden="true" />
+      <header className="top">
         <BrandMark />
-        <nav aria-label="Navegación principal" className="hidden items-center gap-8 md:flex">
-          <a className="text-sm font-medium text-[#5e7168] transition hover:text-[#176248]" href="#como-funciona">
-            Cómo funciona
-          </a>
-          <a className="text-sm font-medium text-[#5e7168] transition hover:text-[#176248]" href="#beneficios">
-            Para tu negocio
-          </a>
-          <Link className="text-sm font-medium text-[#5e7168] transition hover:text-[#176248]" href="/negocios">Buscar negocios</Link>
-          <Link className="text-sm font-medium text-[#5e7168] transition hover:text-[#176248]" href="/planes">Planes</Link>
+        <nav aria-label="Navegación principal">
+          <a href="#como">Funciones</a>
+          <Link href="/planes">Planes</Link>
+          <Link href="/negocios">Negocios</Link>
         </nav>
-        <div className="flex items-center gap-3">
-          <Link href="/negocios" className="px-2 py-2 text-sm font-semibold text-[#345c4a] transition hover:text-[#17704e] md:hidden">Negocios</Link>
-          <Link href="/planes" className="px-2 py-2 text-sm font-semibold text-[#345c4a] transition hover:text-[#17704e] md:hidden">Planes</Link>
-          <Link href="/login" className="hidden px-3 py-2 text-sm font-semibold text-[#345c4a] transition hover:text-[#17704e] sm:inline-flex">
-            Iniciar sesión
-          </Link>
-          <Link href="/registro" className="button-primary !px-4 !py-2.5 !text-xs sm:!px-5 sm:!py-3 sm:!text-sm">
-            Crear mi negocio <ArrowUpRight size={16} />
-          </Link>
-        </div>
+        <Link className="go" href="/login">Iniciar sesión</Link>
       </header>
 
-      <section className="hero-grid relative mx-auto grid w-full max-w-[1320px] items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pb-28 sm:pt-16 lg:grid-cols-[0.94fr_1.06fr] lg:gap-14 lg:px-12 lg:pb-32 lg:pt-20">
-        <div className="relative z-10 max-w-[610px]">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dce8dc] bg-white/70 px-3.5 py-2 text-xs font-semibold text-[#48735d] shadow-sm shadow-[#dce7d7]/40">
-            <Sparkles size={14} className="text-[#6b9a50]" />
-            Citas más fáciles, días más tranquilos
+      <main>
+        <section className="hx">
+          <canvas id="gl" aria-hidden="true" />
+          <div className="orb" aria-hidden="true">
+            <i style={vars({ "--n": "0", "--c": "#17606f", "--d": "14s" })} />
+            <i style={vars({ "--n": "40px", "--c": "#F59E7B", "--d": "9s" })} />
+            <i style={vars({ "--n": "85px", "--c": "#F5F8FA", "--d": "6s" })} />
           </div>
-          <h1 className="text-[clamp(3.25rem,7vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.065em] text-[#153c30]">
-            Tu negocio,
-            <br />
-            <span className="font-serif font-medium italic tracking-[-0.055em] text-[#3a795c]">a tu ritmo.</span>
-          </h1>
-          <p className="mt-7 max-w-[520px] text-base leading-7 text-[#61746a] sm:text-lg sm:leading-8">
-            Organiza tus citas, comparte tus horarios y dale a tus clientes una forma sencilla de reservar. Todo desde un solo lugar.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/registro" className="button-primary">
-              Empieza con tu negocio <ArrowRight size={17} />
-            </Link>
-            <a href="#como-funciona" className="button-secondary">
-              Conoce cómo funciona
-            </a>
-          </div>
-          <p className="mt-5 text-sm text-[#61746a]">
-            ¿Eres cliente? <Link href="/negocios" className="font-semibold text-[#216a4d] hover:underline">Busca un negocio y reserva tu cita</Link> o <Link href="/registro?tipo=cliente" className="font-semibold text-[#216a4d] hover:underline">crea tu cuenta de cliente</Link>.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#718178]">
-            <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4f906a]" /> Configuración sencilla</span>
-            <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4f906a]" /> Precios en DOP</span>
-            <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-[#4f906a]" /> Hecho para RD</span>
-          </div>
-        </div>
-        <AppointmentPreview />
-      </section>
-
-      <section className="border-y border-[#e6ebe3] bg-[#f1f4ed]">
-        <div className="mx-auto grid w-full max-w-[1320px] gap-7 px-5 py-8 sm:grid-cols-3 sm:gap-4 sm:px-8 lg:px-12">
-          <div className="flex items-center gap-3 sm:justify-center">
-            <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#287252] shadow-sm"><CalendarDays size={19} /></span>
-            <div><p className="text-sm font-semibold text-[#244d3b]">Agenda centralizada</p><p className="mt-0.5 text-xs text-[#7b8a81]">Todo tu día, de un vistazo</p></div>
-          </div>
-          <div className="flex items-center gap-3 sm:justify-center">
-            <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#287252] shadow-sm"><UsersRound size={19} /></span>
-            <div><p className="text-sm font-semibold text-[#244d3b]">Equipo organizado</p><p className="mt-0.5 text-xs text-[#7b8a81]">Servicios y horarios claros</p></div>
-          </div>
-          <div className="flex items-center gap-3 sm:justify-center">
-            <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#287252] shadow-sm"><ShieldCheck size={19} /></span>
-            <div><p className="text-sm font-semibold text-[#244d3b]">Reservas protegidas</p><p className="mt-0.5 text-xs text-[#7b8a81]">Permisos para cada negocio</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="como-funciona" className="mx-auto w-full max-w-[1320px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
           <div>
-            <p className="section-eyebrow">Menos coordinación, más servicio</p>
-            <h2 className="section-title mt-4">Una forma más simple de llevar tus citas.</h2>
-            <p className="mt-5 max-w-[380px] text-sm leading-7 text-[#6c7d73] sm:text-base">
-              CitaFácilRD conecta la agenda de tu negocio con la manera en que tus clientes prefieren reservar: rápida y desde su celular.
+            <h1><span>Tu agenda llena.</span><span>Tu día en calma.</span></h1>
+            <p>Organiza tus citas, comparte tus horarios y deja que tus clientes reserven en línea desde el celular.</p>
+            <form className="find" action="/negocios" method="get" role="search">
+              <input name="q" type="search" maxLength={60} aria-label="Buscar negocio" placeholder="Nombre, servicio o dirección" />
+              <button className="btn" type="submit">Buscar negocio</button>
+            </form>
+            <p style={{ margin: "18px 0 0", fontSize: 15 }}>
+              ¿Tienes un negocio? <Link href="/registro" style={{ color: "#F59E7B" }}>Crea tu página de reservas</Link>
             </p>
-            <Link href="/registro" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#216a4d] transition hover:gap-3">
-              Configura tu negocio <ArrowRight size={16} />
-            </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {steps.map((step) => (
-              <article key={step.number} className="step-card">
-                <span className="font-mono text-xs font-semibold tracking-wider text-[#78a27d]">{step.number}</span>
-                <h3 className="mt-8 text-lg font-semibold tracking-tight text-[#214838]">{step.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#74847a]">{step.description}</p>
-                <div className="mt-8 h-px w-full bg-gradient-to-r from-[#bed3bd] to-transparent" />
+        </section>
+
+        <section className="time">
+          <div>
+            <h2>Cada cita,<br />a su hora.</h2>
+            <output id="now" aria-live="off" />
+            <p>Hora de Santo Domingo</p>
+          </div>
+          <div className="clk" id="clk" role="img" aria-label="Reloj con la hora de Santo Domingo">
+            {Array.from({ length: 10 }, (_, i) => <i key={i} className="rim" style={vars({ "--z": `${-(i + 1) * 3}px` })} />)}
+            <i className="face" />
+            <i className="ticks" />
+            <i className="hand" id="hh" style={vars({ "--w": "10px", "--l": "25%", "--c": "#0F3D47", "--z": "20px" })} />
+            <i className="hand" id="mm" style={vars({ "--w": "6px", "--l": "36%", "--c": "#17606f", "--z": "32px" })} />
+            <i className="hand" id="ss" style={vars({ "--w": "3px", "--l": "40%", "--c": "#F59E7B", "--z": "44px" })} />
+            <i className="pin" />
+            <i className="glass" />
+          </div>
+        </section>
+
+        <section className="facts">
+          <h2 style={{ fontSize: 34, lineHeight: 1.05 }}>Hecho para negocios de aquí</h2>
+          <div><b>En línea</b>Reservas desde el celular</div>
+          <div><b>DOP</b>Precios en pesos dominicanos</div>
+          <div><b>Hora local</b>Horarios según tu negocio</div>
+        </section>
+
+        <section className="sheet">
+          <div>
+            <h2>Encuentra dónde reservar tu próxima cita</h2>
+            <p style={{ marginTop: 18 }}><Link href="/negocios" style={{ color: "#F59E7B" }}>Buscar negocios</Link></p>
+          </div>
+          <div style={{ display: "grid", gap: 10 }}>
+            {businesses.map((business) => (
+              <Link key={business.id} className="biz" href={`/${business.slug}`}>
+                <b>{business.name}</b>
+                {[business.category, business.address].filter(Boolean).join(", ")}
+                <br />
+                <em>Ver servicios y reservar</em>
+              </Link>
+            ))}
+            {businesses.length === 0 && <Link className="biz" href="/negocios"><b>Directorio de negocios</b><em>Ver quién recibe reservas</em></Link>}
+          </div>
+        </section>
+
+        <div className="mq" aria-hidden="true"><div>{words}</div></div>
+
+        <div className="why">
+          <nav className="f" id="como" aria-label="Filtrar funciones">
+            <button type="button" data-f="all" aria-pressed="true">Todo,</button>
+            <button type="button" data-f="c" aria-pressed="false">Para clientes,</button>
+            <button type="button" data-f="n" aria-pressed="false">Para tu negocio</button>
+          </nav>
+          <div className="bens">
+            {benefits.map((b, i) => (
+              <article key={b.title} className="tile hin" tabIndex={-1} data-i={i} data-f={b.who} style={{ viewTransitionName: `t${i}` }}>
+                <div className="pic" style={vars({ "--c": b.color, "--gx": i % 2 ? "30%" : "70%" })} aria-hidden="true">
+                  <div className="card">
+                    <b>{b.card}</b>
+                    {b.rows.map(([left, right]) => <span key={left}>{left}<em>{right}</em></span>)}
+                  </div>
+                </div>
+                <div className="row">
+                  <small>{b.who === "c" ? "Para clientes" : "Para tu negocio"}</small>
+                  <h3>{b.title}</h3>
+                  <p>{b.text}</p>
+                  <button type="button" className="cta">Ver más<i aria-hidden="true">↗</i></button>
+                </div>
               </article>
             ))}
           </div>
         </div>
-      </section>
 
-      <section id="beneficios" className="bg-[#eaf0e7]">
-        <div className="mx-auto grid w-full max-w-[1320px] gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-12">
-          <div className="self-center">
-            <p className="section-eyebrow">Pensado para el trabajo real</p>
-            <h2 className="section-title mt-4">Todo más claro para ti y para tus clientes.</h2>
-            <p className="mt-5 max-w-[460px] text-sm leading-7 text-[#6c7d73] sm:text-base">
-              Desde la primera reserva hasta el cierre del día, mantén la información importante en orden y a la mano.
-            </p>
-            <div className="mt-7 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/60 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#dff0dd] text-[#3b7b57]"><Clock3 size={19} /></span>
-              <p className="text-sm leading-6 text-[#527064]">Horarios mostrados según la zona horaria de tu negocio.</p>
+        <section className="rv">
+          <h2 className="t">Pruébalo: reserva en segundos</h2>
+          <div className="demo">
+            <div className="panel">
+              Elige un servicio
+              <div className="opts" data-k="s">
+                <button type="button" aria-pressed="true">Corte clásico</button>
+                <button type="button" aria-pressed="false">Color y secado</button>
+              </div>
+              Elige una hora
+              <div className="opts" data-k="h">
+                <button type="button" aria-pressed="true">9:00</button>
+                <button type="button" aria-pressed="false">10:00</button>
+                <button type="button" aria-pressed="false">12:00</button>
+              </div>
+              <button type="button" className="btn" id="ok">Confirmar demo</button>
+            </div>
+            <div className="panel ticket" aria-live="polite">
+              <span id="ts">Corte clásico</span>
+              <strong id="th">9:00</strong>
+              <span id="te">Demostración: no se crea ninguna cita.</span>
             </div>
           </div>
-          <div className="grid gap-3">
-            {features.map(({ icon: Icon, title, description }, index) => (
-              <article key={title} className="feature-row">
-                <span className="feature-icon"><Icon size={20} strokeWidth={1.8} /></span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-[#214838] sm:text-base">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-[#73847a]">{description}</p>
-                </div>
-                <span className="hidden font-mono text-xs text-[#9db29e] sm:block">0{index + 1}</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto w-full max-w-[1320px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="cta-panel relative overflow-hidden rounded-[30px] px-6 py-12 text-center sm:px-12 sm:py-16">
-          <div className="cta-orb" aria-hidden="true" />
-          <span className="relative mx-auto grid size-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-[#d2efa0]"><Sparkles size={21} /></span>
-          <p className="relative mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#b6d5b8]">Tu próxima cita empieza aquí</p>
-          <h2 className="relative mx-auto mt-3 max-w-[650px] text-3xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">Dale a tu negocio el espacio para crecer.</h2>
-          <p className="relative mx-auto mt-4 max-w-[500px] text-sm leading-7 text-[#c2d5ca] sm:text-base">Prepara tu página, organiza tus servicios y comparte tu primer enlace de reservas.</p>
-          <Link href="/registro" className="button-lime relative mt-7">
-            Crear mi negocio <ArrowUpRight size={17} />
-          </Link>
-        </div>
-      </section>
+        <section className="rv">
+          <h2 className="t">Así funciona</h2>
+          <ol className="steps">
+            <li><b>Comparte tu enlace</b>Publica tus servicios y horarios.</li>
+            <li><b>Recibe reservas</b>Tus clientes eligen desde cualquier dispositivo.</li>
+            <li><b>Organiza tu día</b>Consulta la agenda y confirma pagos.</li>
+          </ol>
+        </section>
+      </main>
 
-      <footer className="border-t border-[#e5ebe3] bg-[#f2f4ef]">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <BrandMark compact />
-          <p className="text-xs text-[#89958e]">CitaFácilRD · Reservas claras para negocios locales.</p>
-          <Link href="/login" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#577465] hover:text-[#176248]">Acceso para negocios <ArrowUpRight size={13} /></Link>
-        </div>
-      </footer>
-    </main>
+      <dialog id="dlg" aria-labelledby="dt">
+        <h2 id="dt">Función</h2>
+        <p id="dp" />
+        <Link className="btn" href="/registro">Crear mi negocio</Link>
+        <button type="button" id="x">Cerrar</button>
+      </dialog>
+      <div className="dock" id="dock">
+        <a href="#">Inicio</a>
+        <a href="#como">Funciones</a>
+        <Link href="/negocios">Explorar</Link>
+        <Link href="/planes">Precios</Link>
+        <Link href="/registro">Registrarme</Link>
+      </div>
+      <HomeEffects />
+    </div>
   );
 }
