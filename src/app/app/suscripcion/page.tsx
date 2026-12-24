@@ -52,7 +52,7 @@ function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }
 
-const inputClass = "min-h-11 w-full rounded-xl border border-[#d8e3d9] bg-white px-3 text-sm text-[#173b31]";
+const inputClass = "min-h-11 w-full rounded-xl border border-[#D5E3E6] bg-white px-3 text-sm text-[#0F3D47]";
 
 export default async function SubscriptionPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
@@ -105,11 +105,11 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       <div>
         <p className="section-eyebrow">Membresía</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Suscripción</h1>
-        <p className="mt-2 text-sm text-[#78867c]">Consulta tu plan, renueva o mejora tu membresía mensual.</p>
+        <p className="mt-2 text-sm text-[#3D6770]">Consulta tu plan, renueva o mejora tu membresía mensual.</p>
       </div>
 
       {notice && (
-        <p role="status" className={`rounded-xl px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-[#e9f5e4] text-[#1e6045]" : "bg-[#fdf2e3] text-[#7a4b0c]"}`}>
+        <p role="status" className={`rounded-xl px-4 py-3 text-sm ${notice.tone === "ok" ? "bg-[#D5E3E6] text-[#0F3D47]" : "bg-[#fdf2e3] text-[#7a4b0c]"}`}>
           {notice.text}
           {ref && notice.tone === "warn" ? ` Código de referencia: ${ref}.` : ""}
         </p>
@@ -117,12 +117,12 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
 
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <ShieldCheck className="text-[#2f7a57]" size={22} />
+          <ShieldCheck className="text-[#0F3D47]" size={22} />
           <div>
-            <p className="text-sm text-[#78867c]">Plan actual</p>
+            <p className="text-sm text-[#3D6770]">Plan actual</p>
             <p className="text-xl font-semibold">{planLoadError ? "No disponible" : current?.plan_name ?? "Gratis"}</p>
           </div>
-          <span className="ml-auto rounded-full bg-[#edf4ed] px-3 py-1 text-xs font-semibold text-[#2f6b4d]">{planLoadError ? "No verificado" : STATE_LABEL[state] ?? "Al día"}</span>
+          <span className="ml-auto rounded-full bg-[#F5F8FA] px-3 py-1 text-xs font-semibold text-[#0F3D47]">{planLoadError ? "No verificado" : STATE_LABEL[state] ?? "Al día"}</span>
         </div>
         {planLoadError && (
           <p role="alert" className="mt-3 rounded-xl bg-[#fdf2e3] px-3 py-2 text-sm text-[#7a4b0c]">
@@ -130,7 +130,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           </p>
         )}
         {!planLoadError && current?.period_end && (
-          <p className="mt-3 text-sm text-[#5b7063]">
+          <p className="mt-3 text-sm text-[#3D6770]">
             Vence el <strong>{day.format(new Date(current.period_end))}</strong>
             {state === "grace" && current.grace_until ? `. Gracia hasta el ${day.format(new Date(current.grace_until))}.` : "."}
           </p>
@@ -143,21 +143,21 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
 
       <div>
         <h2 className="text-lg font-semibold">Elige tu plan</h2>
-        <p className="mt-1 text-sm text-[#78867c]">Pagas en dólares (USD) con PayPal. Puedes pagar 1, 3, 6 o 12 meses por adelantado.</p>
+        <p className="mt-1 text-sm text-[#3D6770]">Pagas en dólares (USD) con PayPal. Puedes pagar 1, 3, 6 o 12 meses por adelantado.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {paidPlans.map((plan) => (
             <Card key={plan.id} className="flex flex-col p-5">
               <h3 className="text-base font-semibold">{plan.name}</h3>
-              <p className="mt-2 text-3xl font-semibold tracking-tight">{formatUsd(plan.priceUsd ?? 0)}<span className="text-sm font-normal text-[#78867c]"> / mes</span></p>
-              <ul className="mt-4 grid flex-1 gap-2 text-sm text-[#40594c]">
+              <p className="mt-2 text-3xl font-semibold tracking-tight">{formatUsd(plan.priceUsd ?? 0)}<span className="text-sm font-normal text-[#3D6770]"> / mes</span></p>
+              <ul className="mt-4 grid flex-1 gap-2 text-sm text-[#0F3D47]">
                 {planHighlights(plan).map((item) => (
-                  <li key={item} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2f7a57]" />{item}</li>
+                  <li key={item} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#0F3D47]" />{item}</li>
                 ))}
               </ul>
               <form action={startPaypalCheckoutAction} className="mt-5 grid gap-3">
                 <input type="hidden" name="businessId" value={business.id} />
                 <input type="hidden" name="planId" value={plan.id} />
-                <label className="grid gap-1.5 text-xs font-semibold text-[#345c4a]">
+                <label className="grid gap-1.5 text-xs font-semibold text-[#0F3D47]">
                   Duración
                   <select name="months" defaultValue="1" className={inputClass}>
                     {MONTH_OPTIONS.map((m) => (
@@ -178,22 +178,22 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       {bankInstructions && paidPlans.length > 0 && (
         <Card className="p-5">
           <h2 className="text-lg font-semibold">Pagar por transferencia bancaria</h2>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-[#40594c]">{bankInstructions}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm text-[#0F3D47]">{bankInstructions}</p>
           <form action={reportBankTransferAction} className="mt-4 grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="businessId" value={business.id} />
-            <label className="grid gap-1.5 text-xs font-semibold text-[#345c4a]">
+            <label className="grid gap-1.5 text-xs font-semibold text-[#0F3D47]">
               Plan
               <select name="planId" className={inputClass}>
                 {paidPlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {formatDop(plan.priceDop ?? 0)} / mes</option>)}
               </select>
             </label>
-            <label className="grid gap-1.5 text-xs font-semibold text-[#345c4a]">
+            <label className="grid gap-1.5 text-xs font-semibold text-[#0F3D47]">
               Duración
               <select name="months" defaultValue="1" className={inputClass}>
                 {MONTH_OPTIONS.map((m) => <option key={m} value={m}>{m} {m === 1 ? "mes" : "meses"}</option>)}
               </select>
             </label>
-            <label className="grid gap-1.5 text-xs font-semibold text-[#345c4a] sm:col-span-2">
+            <label className="grid gap-1.5 text-xs font-semibold text-[#0F3D47] sm:col-span-2">
               Número de referencia de la transferencia
               <input name="reference" required minLength={4} maxLength={100} className={inputClass} />
             </label>
@@ -203,36 +203,36 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       )}
 
       <Card className="overflow-hidden">
-        <div className="border-b border-[#edf1ec] px-5 py-4"><h2 className="font-semibold">Historial de pagos</h2></div>
+        <div className="border-b border-[#F5F8FA] px-5 py-4"><h2 className="font-semibold">Historial de pagos</h2></div>
         {payments && payments.length > 0 ? (
-          <div className="divide-y divide-[#edf1ec]">
+          <div className="divide-y divide-[#F5F8FA]">
             {payments.map((payment) => (
               <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                 <div>
-                  <p className="font-semibold text-[#294a37]">{planById.get(payment.plan_id)?.name ?? "Plan"} · {payment.months} {payment.months === 1 ? "mes" : "meses"}</p>
-                  <p className="text-xs text-[#78867c]">{day.format(new Date(payment.created_at))} · {payment.provider === "paypal" ? "PayPal" : "Transferencia"}</p>
-                  {payment.provider_ref && <p className="text-xs text-[#78867c]">ID de transacción: {payment.provider_ref}</p>}
+                  <p className="font-semibold text-[#0F3D47]">{planById.get(payment.plan_id)?.name ?? "Plan"} · {payment.months} {payment.months === 1 ? "mes" : "meses"}</p>
+                  <p className="text-xs text-[#3D6770]">{day.format(new Date(payment.created_at))} · {payment.provider === "paypal" ? "PayPal" : "Transferencia"}</p>
+                  {payment.provider_ref && <p className="text-xs text-[#3D6770]">ID de transacción: {payment.provider_ref}</p>}
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">{payment.currency === "USD" ? formatUsd(Number(payment.amount)) : formatDop(Number(payment.amount))}</p>
-                  <p className="text-xs text-[#78867c]">{payment.status === "verified" ? "Confirmado" : payment.status === "pending" ? "En verificación" : payment.status === "refunded" ? "Reembolsado" : "Rechazado"}</p>
+                  <p className="text-xs text-[#3D6770]">{payment.status === "verified" ? "Confirmado" : payment.status === "pending" ? "En verificación" : payment.status === "refunded" ? "Reembolsado" : "Rechazado"}</p>
                   {payment.currency === "USD" && payment.provider === "paypal" && payment.provider_fee !== null && (
-                    <p className="mt-1 text-xs text-[#78867c]">
+                    <p className="mt-1 text-xs text-[#3D6770]">
                       Comisión {formatUsd(Number(payment.provider_fee))} · {payment.fee_source === "provider_reported" ? "real de PayPal" : "estimada"}
                     </p>
                   )}
                   {payment.currency === "USD" && payment.provider === "paypal" && payment.net_amount !== null && (
-                    <p className="text-xs font-medium text-[#2f6b4d]">Neto {formatUsd(Number(payment.net_amount))}</p>
+                    <p className="text-xs font-medium text-[#0F3D47]">Neto {formatUsd(Number(payment.net_amount))}</p>
                   )}
                   {payment.period_end && (
-                    <p className="text-xs text-[#78867c]">Cobertura hasta {day.format(new Date(payment.period_end))}</p>
+                    <p className="text-xs text-[#3D6770]">Cobertura hasta {day.format(new Date(payment.period_end))}</p>
                   )}
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="px-5 py-8 text-center text-sm text-[#849087]">Todavía no hay pagos de membresía.</p>
+          <p className="px-5 py-8 text-center text-sm text-[#3D6770]">Todavía no hay pagos de membresía.</p>
         )}
       </Card>
     </div>

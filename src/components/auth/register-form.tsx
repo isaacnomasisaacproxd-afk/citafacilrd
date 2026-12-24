@@ -14,13 +14,13 @@ export function RegisterForm({ defaultType = "negocio" }: { defaultType?: "clien
   return (
     <form action={formAction} className="grid gap-4">
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-semibold text-[#345c4a]">¿Cómo vas a usar CitaFácilRD?</legend>
+        <legend className="text-sm font-semibold text-[#0F3D47]">¿Cómo vas a usar CitaFácilRD?</legend>
         <div className="grid grid-cols-2 gap-2">
           {([["cliente", "Soy cliente", "Quiero reservar citas"], ["negocio", "Tengo un negocio", "Quiero recibir reservas"]] as const).map(([value, title, hint]) => (
-            <label key={value} className="grid cursor-pointer gap-0.5 rounded-xl border border-[#dce5dc] bg-white p-3 text-sm has-[:checked]:border-[#2f7a57] has-[:checked]:bg-[#eef6ee]">
+            <label key={value} className="grid cursor-pointer gap-0.5 rounded-xl border border-[#D5E3E6] bg-white p-3 text-sm has-[:checked]:border-[#0F3D47] has-[:checked]:bg-[#F5F8FA]">
               <input type="radio" name="accountType" value={value} defaultChecked={defaultType === value} className="sr-only" />
-              <span className="font-semibold text-[#173b31]">{title}</span>
-              <span className="text-xs text-[#77867e]">{hint}</span>
+              <span className="font-semibold text-[#0F3D47]">{title}</span>
+              <span className="text-xs text-[#3D6770]">{hint}</span>
             </label>
           ))}
         </div>
@@ -33,8 +33,8 @@ export function RegisterForm({ defaultType = "negocio" }: { defaultType?: "clien
       <Button type="submit" className="mt-1 min-h-12 w-full" disabled={pending}>
         {pending ? <><LoaderCircle size={16} className="animate-spin" /> Creando cuenta…</> : <>Crear cuenta <ArrowRight size={16} /></>}
       </Button>
-      <p className="text-center text-sm text-[#77867e]">
-        ¿Ya tienes cuenta? <Link href="/login" className="font-semibold text-[#28704f] hover:text-[#174b36]">Inicia sesión</Link>
+      <p className="text-center text-sm text-[#3D6770]">
+        ¿Ya tienes cuenta? <Link href="/login" className="font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Inicia sesión</Link>
       </p>
     </form>
   );

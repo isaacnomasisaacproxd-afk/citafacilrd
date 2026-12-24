@@ -84,9 +84,9 @@ export default async function AccountPage() {
     return (
       <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-[#294a37]">{row.service_name}{info ? <> · <Link href={`/${info.slug}`} className="text-[#2f7a57] hover:underline">{info.name}</Link></> : null}</p>
-          <p className="mt-0.5 text-sm text-[#5b7063]">{when}</p>
-          <p className="mt-0.5 text-xs font-semibold text-[#78867c]">{STATUS[row.status] ?? row.status}</p>
+          <p className="truncate font-semibold text-[#0F3D47]">{row.service_name}{info ? <> · <Link href={`/${info.slug}`} className="text-[#0F3D47] hover:underline">{info.name}</Link></> : null}</p>
+          <p className="mt-0.5 text-sm text-[#3D6770]">{when}</p>
+          <p className="mt-0.5 text-xs font-semibold text-[#3D6770]">{STATUS[row.status] ?? row.status}</p>
         </div>
         <ButtonLink href={`/reserva/${row.access_token}`} variant="secondary">Ver o gestionar</ButtonLink>
       </div>
@@ -94,50 +94,50 @@ export default async function AccountPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4] text-[#173b31]">
+    <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
       <header className="mx-auto flex w-full max-w-[900px] items-center justify-between px-5 py-5 sm:px-8">
         <BrandMark />
         <div className="flex items-center gap-2 sm:gap-3">
-          {hasBusiness && <Link href="/app" className="px-3 py-2 text-sm font-semibold text-[#345c4a] hover:text-[#17704e]">Mi negocio</Link>}
-          <form action={signOutAction}><button className="rounded-xl px-3 py-2 text-sm text-[#718077] hover:bg-white">Cerrar sesión</button></form>
+          {hasBusiness && <Link href="/app" className="px-3 py-2 text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Mi negocio</Link>}
+          <form action={signOutAction}><button className="rounded-xl px-3 py-2 text-sm text-[#3D6770] hover:bg-white">Cerrar sesión</button></form>
         </div>
       </header>
 
       <div className="mx-auto grid w-full max-w-[900px] gap-6 px-5 pb-16 pt-4 sm:px-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6a876c]">Mi cuenta</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3D6770]">Mi cuenta</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Hola{fullName ? `, ${fullName.split(" ")[0]}` : ""}</h1>
-          <p className="mt-1 text-sm text-[#78867c]">{email}</p>
+          <p className="mt-1 text-sm text-[#3D6770]">{email}</p>
         </div>
 
         <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-[#eaf5ed] text-[#1c7258]"><Search size={20} /></span>
+            <span className="grid size-11 place-items-center rounded-2xl bg-[#F5F8FA] text-[#0F3D47]"><Search size={20} /></span>
             <div>
               <p className="font-semibold">¿Dónde quieres reservar?</p>
-              <p className="text-sm text-[#78867c]">Busca negocios por nombre, servicio o dirección.</p>
+              <p className="text-sm text-[#3D6770]">Busca negocios por nombre, servicio o dirección.</p>
             </div>
           </div>
           <ButtonLink href="/negocios">Buscar negocios</ButtonLink>
         </Card>
 
         <Card className="overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-[#edf1ec] px-5 py-4"><CalendarDays size={18} className="text-[#2f7a57]" /><h2 className="font-semibold">Próximas citas</h2></div>
+          <div className="flex items-center gap-2 border-b border-[#F5F8FA] px-5 py-4"><CalendarDays size={18} className="text-[#0F3D47]" /><h2 className="font-semibold">Próximas citas</h2></div>
           {upcoming.length > 0 ? (
-            <div className="divide-y divide-[#edf1ec]">{upcoming.map(renderRow)}</div>
+            <div className="divide-y divide-[#F5F8FA]">{upcoming.map(renderRow)}</div>
           ) : (
-            <p className="px-5 py-8 text-center text-sm text-[#849087]">No tienes citas próximas. Busca un negocio para reservar.</p>
+            <p className="px-5 py-8 text-center text-sm text-[#3D6770]">No tienes citas próximas. Busca un negocio para reservar.</p>
           )}
         </Card>
 
         {past.length > 0 && (
           <Card className="overflow-hidden">
-            <div className="border-b border-[#edf1ec] px-5 py-4"><h2 className="font-semibold">Historial</h2></div>
-            <div className="divide-y divide-[#edf1ec]">{past.map(renderRow)}</div>
+            <div className="border-b border-[#F5F8FA] px-5 py-4"><h2 className="font-semibold">Historial</h2></div>
+            <div className="divide-y divide-[#F5F8FA]">{past.map(renderRow)}</div>
           </Card>
         )}
 
-        <p className="text-xs text-[#89958e]">Aquí aparecen las citas reservadas con el correo {email || "de tu cuenta"}. Usa ese mismo correo al reservar.</p>
+        <p className="text-xs text-[#7F9EA5]">Aquí aparecen las citas reservadas con el correo {email || "de tu cuenta"}. Usa ese mismo correo al reservar.</p>
       </div>
     </main>
   );

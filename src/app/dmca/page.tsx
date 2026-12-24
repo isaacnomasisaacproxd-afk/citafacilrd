@@ -34,26 +34,26 @@ export default function DmcaPage() {
   const configured = Boolean(name && email && address);
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4] text-[#173b31]">
+    <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
       <header className="mx-auto flex w-full max-w-[860px] items-center justify-between px-5 py-5 sm:px-8">
         <BrandMark />
-        <Link href="/" className="text-sm font-semibold text-[#345c4a] hover:text-[#17704e]">Volver al inicio</Link>
+        <Link href="/" className="text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Volver al inicio</Link>
       </header>
 
       <article className="mx-auto grid w-full max-w-[860px] gap-8 px-5 pb-16 pt-6 sm:px-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6a876c]">Derechos de autor</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3D6770]">Derechos de autor</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight">Política DMCA</h1>
-          <p className="mt-3 text-base leading-7 text-[#687a70]">
+          <p className="mt-3 text-base leading-7 text-[#3D6770]">
             En CitaFácilRD respetamos los derechos de propiedad intelectual. Los negocios publican en la plataforma contenido propio, como logotipos, fotos, descripciones y nombres de servicios. Si crees que algún contenido publicado en CitaFácilRD infringe tus derechos de autor, puedes avisarnos con el procedimiento de la Ley de Derechos de Autor del Milenio Digital de Estados Unidos (DMCA, 17 U.S.C. § 512).
           </p>
-          <p className="mt-2 text-xs text-[#89958e]">Última actualización: 2 de diciembre de 2026.</p>
+          <p className="mt-2 text-xs text-[#7F9EA5]">Última actualización: 2 de diciembre de 2026.</p>
         </div>
 
-        <section aria-labelledby="agente" className="rounded-2xl border border-[#e3eae2] bg-white p-5">
+        <section aria-labelledby="agente" className="rounded-2xl border border-[#D5E3E6] bg-white p-5">
           <h2 id="agente" className="text-lg font-semibold">Agente designado para recibir avisos</h2>
           {configured ? (
-            <dl className="mt-3 grid gap-2 text-sm text-[#40594c]">
+            <dl className="mt-3 grid gap-2 text-sm text-[#0F3D47]">
               <div><dt className="font-semibold">Nombre o departamento</dt><dd>{name}</dd></div>
               <div><dt className="font-semibold">Correo electrónico</dt><dd><a className="underline" href={`mailto:${email}`}>{email}</a></dd></div>
               <div><dt className="font-semibold">Dirección postal</dt><dd className="whitespace-pre-line">{address}</dd></div>
@@ -67,30 +67,30 @@ export default function DmcaPage() {
 
         <section aria-labelledby="aviso">
           <h2 id="aviso" className="text-lg font-semibold">Cómo enviar un aviso de infracción</h2>
-          <p className="mt-2 text-sm leading-6 text-[#687a70]">Envía un mensaje por escrito al agente designado que incluya todo lo siguiente:</p>
-          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-sm leading-6 text-[#40594c]">
+          <p className="mt-2 text-sm leading-6 text-[#3D6770]">Envía un mensaje por escrito al agente designado que incluya todo lo siguiente:</p>
+          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-sm leading-6 text-[#0F3D47]">
             {NOTICE_ELEMENTS.map((item) => <li key={item}>{item}</li>)}
           </ol>
-          <p className="mt-3 text-sm leading-6 text-[#687a70]">Si el aviso está completo, retiraremos o deshabilitaremos el acceso al material señalado y avisaremos a la persona que lo publicó. Los avisos incompletos pueden no ser atendidos.</p>
+          <p className="mt-3 text-sm leading-6 text-[#3D6770]">Si el aviso está completo, retiraremos o deshabilitaremos el acceso al material señalado y avisaremos a la persona que lo publicó. Los avisos incompletos pueden no ser atendidos.</p>
         </section>
 
         <section aria-labelledby="contra">
           <h2 id="contra" className="text-lg font-semibold">Contranotificación</h2>
-          <p className="mt-2 text-sm leading-6 text-[#687a70]">Si crees que retiramos material por error, puedes enviar una contranotificación al mismo agente con lo siguiente:</p>
-          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-sm leading-6 text-[#40594c]">
+          <p className="mt-2 text-sm leading-6 text-[#3D6770]">Si crees que retiramos material por error, puedes enviar una contranotificación al mismo agente con lo siguiente:</p>
+          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-sm leading-6 text-[#0F3D47]">
             {COUNTER_ELEMENTS.map((item) => <li key={item}>{item}</li>)}
           </ol>
-          <p className="mt-3 text-sm leading-6 text-[#687a70]">Enviaremos la contranotificación a quien presentó el aviso original. Si esa persona no informa que inició una acción judicial, el material podrá restablecerse entre 10 y 14 días hábiles después de recibir la contranotificación.</p>
+          <p className="mt-3 text-sm leading-6 text-[#3D6770]">Enviaremos la contranotificación a quien presentó el aviso original. Si esa persona no informa que inició una acción judicial, el material podrá restablecerse entre 10 y 14 días hábiles después de recibir la contranotificación.</p>
         </section>
 
         <section aria-labelledby="reincidentes">
           <h2 id="reincidentes" className="text-lg font-semibold">Infractores reincidentes</h2>
-          <p className="mt-2 text-sm leading-6 text-[#687a70]">Podemos suspender o cerrar las cuentas de los negocios que infrinjan derechos de autor de forma repetida.</p>
+          <p className="mt-2 text-sm leading-6 text-[#3D6770]">Podemos suspender o cerrar las cuentas de los negocios que infrinjan derechos de autor de forma repetida.</p>
         </section>
 
         <section aria-labelledby="falsos">
           <h2 id="falsos" className="text-lg font-semibold">Avisos falsos</h2>
-          <p className="mt-2 text-sm leading-6 text-[#687a70]">Quien declare falsamente que un material infringe derechos de autor, o que fue retirado por error, puede ser responsable de los daños y perjuicios según la ley.</p>
+          <p className="mt-2 text-sm leading-6 text-[#3D6770]">Quien declare falsamente que un material infringe derechos de autor, o que fue retirado por error, puede ser responsable de los daños y perjuicios según la ley.</p>
         </section>
       </article>
     </main>

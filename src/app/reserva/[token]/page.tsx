@@ -39,17 +39,17 @@ export default async function CustomerAppointmentPage({ params }: { params: Prom
   const paymentTarget = appointment.status === "pending_payment" ? Number(appointment.deposit_required) : Number(appointment.service_price);
   const amountDue = Math.max(0, paymentTarget - paidAmount);
 
-  return <main className="min-h-screen bg-[#f7f8f4] px-4 py-10 sm:px-6"><div className="mx-auto max-w-xl">
-    <Link href={`/${business.slug}`} className="text-sm font-semibold text-[#286846]">CitaFácilRD</Link>
+  return <main className="min-h-screen bg-[#F5F8FA] px-4 py-10 sm:px-6"><div className="mx-auto max-w-xl">
+    <Link href={`/${business.slug}`} className="text-sm font-semibold text-[#0F3D47]">CitaFácilRD</Link>
     <Card className="mt-7 rounded-[26px] p-6 sm:p-8">
-      <div className="grid size-14 place-items-center rounded-2xl bg-[#eaf4e6] text-[#33734a]"><CalendarCheck2 size={25} /></div>
-      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#173d31]">Tu cita</h1>
-      <p className="mt-2 text-[#6e7c72]">Hola{customer?.name ? `, ${customer.name}` : ""}. Aquí puedes consultar los detalles de tu reserva.</p>
-      <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#f5f8f3] p-4"><CheckCircle2 size={19} className="text-[#4d8058]"/><div><p className="font-semibold text-[#284a36]">{business.name}</p><div className="mt-1"><AppointmentStatusBadge status={appointment.status} /></div></div></div>
-      <dl className="mt-5 grid gap-4 border-b border-[#eaf0e8] pb-5 text-sm"><div><dt className="text-xs font-medium text-[#839087]">Servicio</dt><dd className="mt-1 font-semibold text-[#294a37]">{appointment.service_name}</dd></div><div><dt className="text-xs font-medium text-[#839087]">Fecha y hora</dt><dd className="mt-1 flex items-center gap-2 font-semibold text-[#294a37]"><Clock3 size={15}/>{formatBusinessTime(appointment.starts_at, business.timezone)}</dd></div>{business.address && <div><dt className="text-xs font-medium text-[#839087]">Dirección</dt><dd className="mt-1 flex items-center gap-2 text-[#52675a]"><MapPin size={15}/>{business.address}</dd></div>}{customer?.phone && <div><dt className="text-xs font-medium text-[#839087]">Teléfono de contacto</dt><dd className="mt-1 text-[#52675a]">{customer.phone}</dd></div>}</dl>
+      <div className="grid size-14 place-items-center rounded-2xl bg-[#D5E3E6] text-[#0F3D47]"><CalendarCheck2 size={25} /></div>
+      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#0F3D47]">Tu cita</h1>
+      <p className="mt-2 text-[#3D6770]">Hola{customer?.name ? `, ${customer.name}` : ""}. Aquí puedes consultar los detalles de tu reserva.</p>
+      <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#F5F8FA] p-4"><CheckCircle2 size={19} className="text-[#3D6770]"/><div><p className="font-semibold text-[#0F3D47]">{business.name}</p><div className="mt-1"><AppointmentStatusBadge status={appointment.status} /></div></div></div>
+      <dl className="mt-5 grid gap-4 border-b border-[#D5E3E6] pb-5 text-sm"><div><dt className="text-xs font-medium text-[#3D6770]">Servicio</dt><dd className="mt-1 font-semibold text-[#0F3D47]">{appointment.service_name}</dd></div><div><dt className="text-xs font-medium text-[#3D6770]">Fecha y hora</dt><dd className="mt-1 flex items-center gap-2 font-semibold text-[#0F3D47]"><Clock3 size={15}/>{formatBusinessTime(appointment.starts_at, business.timezone)}</dd></div>{business.address && <div><dt className="text-xs font-medium text-[#3D6770]">Dirección</dt><dd className="mt-1 flex items-center gap-2 text-[#3D6770]"><MapPin size={15}/>{business.address}</dd></div>}{customer?.phone && <div><dt className="text-xs font-medium text-[#3D6770]">Teléfono de contacto</dt><dd className="mt-1 text-[#3D6770]">{customer.phone}</dd></div>}</dl>
       {canCancel && <div className="mt-5 grid gap-5"><CustomerRescheduleControl token={token} businessSlug={business.slug} serviceId={appointment.service_id ?? ""} employeeId={appointment.employee_id} timezone={business.timezone}/><CustomerCancelControl token={token}/></div>}
       {transferSettings?.accepts_transfer && amountDue > 0 && ["pending_payment", "confirmed"].includes(appointment.status) && <div className="mt-6"><TransferForm token={token} amountDue={amountDue} instructions={transferSettings.bank_instructions}/></div>}
-      <p className="mt-5 text-center text-xs leading-5 text-[#89948c]">Guarda este enlace para volver a consultar tu reserva. No lo compartas públicamente.</p>
+      <p className="mt-5 text-center text-xs leading-5 text-[#7F9EA5]">Guarda este enlace para volver a consultar tu reserva. No lo compartas públicamente.</p>
     </Card>
   </div></main>;
 }

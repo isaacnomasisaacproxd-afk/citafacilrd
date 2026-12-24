@@ -17,7 +17,7 @@ export function PasswordResetRequestForm() {
       <Button type="submit" className="min-h-12 w-full" disabled={pending}>
         {pending ? <><LoaderCircle size={16} className="animate-spin" /> Enviando enlace…</> : <>Enviar enlace <ArrowRight size={16} /></>}
       </Button>
-      <p className="text-center text-sm text-[#77867e]"><Link href="/login" className="font-semibold text-[#28704f] hover:text-[#174b36]">Volver al inicio de sesión</Link></p>
+      <p className="text-center text-sm text-[#3D6770]"><Link href="/login" className="font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Volver al inicio de sesión</Link></p>
     </form>
   );
 }

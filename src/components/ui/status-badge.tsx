@@ -3,8 +3,8 @@ import type { HTMLAttributes } from "react";
 type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const toneClasses: Record<Tone, string> = {
-  neutral: "bg-[#eff3ef] text-[#5d7165]",
-  success: "bg-[#e7f4e9] text-[#28704e]",
+  neutral: "bg-[#F5F8FA] text-[#3D6770]",
+  success: "bg-[#F5F8FA] text-[#0F3D47]",
   warning: "bg-[#f7f0d9] text-[#836b25]",
   danger: "bg-[#fae9e6] text-[#a2463b]",
   info: "bg-[#e8f0f6] text-[#386583]",

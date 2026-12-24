@@ -30,7 +30,7 @@ function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }
 
-const inputClass = "min-h-11 w-full rounded-xl border border-[#d8e3d9] bg-white px-3 text-sm text-[#173b31]";
+const inputClass = "min-h-11 w-full rounded-xl border border-[#D5E3E6] bg-white px-3 text-sm text-[#0F3D47]";
 
 export default async function ChoosePlanPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
@@ -57,16 +57,16 @@ export default async function ChoosePlanPage({ searchParams }: { searchParams: S
   const ref = first(params.ref).replace(/[^A-Za-z0-9:_|.-]/g, "").slice(0, 80);
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4] text-[#173b31]">
+    <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-5 sm:px-8">
         <BrandMark />
-        <span className="max-w-[50%] truncate text-sm text-[#78867c]">{business.name}</span>
+        <span className="max-w-[50%] truncate text-sm text-[#3D6770]">{business.name}</span>
       </header>
 
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-4 pt-6 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6a876c]">Último paso</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3D6770]">Último paso</p>
         <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-tight">Elige el plan de tu negocio</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-[#687a70]">
+        <p className="mt-3 max-w-2xl text-base leading-7 text-[#3D6770]">
           Empieza gratis o activa un plan de pago con PayPal. Tu plan vence cada día 29: te avisamos el 27 y el 28, y si no renuevas, el 29 tu negocio vuelve al plan Gratis.
         </p>
         {notice && <p role="status" className="mt-5 rounded-xl bg-[#fdf2e3] px-4 py-3 text-sm text-[#7a4b0c]">{notice}{ref ? ` Código de referencia: ${ref}.` : ""}</p>}
@@ -77,15 +77,15 @@ export default async function ChoosePlanPage({ searchParams }: { searchParams: S
         {plans.map((plan) => {
           const free = !plan.priceUsd || plan.priceUsd <= 0;
           return (
-            <article key={plan.id} className="flex flex-col rounded-3xl border border-[#e3eae2] bg-white p-6 shadow-[0_16px_40px_-32px_rgba(24,63,47,.32)]">
+            <article key={plan.id} className="flex flex-col rounded-3xl border border-[#D5E3E6] bg-white p-6 shadow-[0_16px_40px_-32px_rgba(15,61,71,.32)]">
               <h2 className="text-lg font-semibold">{plan.name}</h2>
               <p className="mt-4 flex items-baseline gap-1.5">
                 <span className="text-4xl font-semibold tracking-tight">{free ? "Gratis" : formatUsd(plan.priceUsd ?? 0)}</span>
-                {!free && <span className="text-sm text-[#78867c]">/ mes</span>}
+                {!free && <span className="text-sm text-[#3D6770]">/ mes</span>}
               </p>
-              <ul className="mt-5 grid flex-1 gap-2.5 text-sm text-[#40594c]">
+              <ul className="mt-5 grid flex-1 gap-2.5 text-sm text-[#0F3D47]">
                 {planHighlights(plan).map((item) => (
-                  <li key={item} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[#2f7a57]" />{item}</li>
+                  <li key={item} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[#0F3D47]" />{item}</li>
                 ))}
               </ul>
               {free ? (

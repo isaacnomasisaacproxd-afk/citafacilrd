@@ -4,9 +4,9 @@ import type { ButtonHTMLAttributes, ComponentProps } from "react";
 type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-[#155b46] text-white shadow-[0_8px_18px_-13px_rgba(21,91,70,.8)] hover:bg-[#104b3a]",
-  secondary: "border border-[#d8e3d9] bg-white text-[#345c4a] hover:bg-[#f5f8f4]",
-  quiet: "bg-transparent text-[#456354] hover:bg-[#edf4ed]",
+  primary: "bg-[#F59E7B] text-[#0F3D47] shadow-[0_8px_18px_-13px_rgba(245,158,123,.9)] hover:bg-[#f7b094]",
+  secondary: "border border-[#D5E3E6] bg-white text-[#0F3D47] hover:bg-[#F5F8FA]",
+  quiet: "bg-transparent text-[#0F3D47] hover:bg-[#F5F8FA]",
   danger: "bg-[#a84237] text-white hover:bg-[#8f342b]",
 };
 

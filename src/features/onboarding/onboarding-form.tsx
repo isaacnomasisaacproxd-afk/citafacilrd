@@ -44,9 +44,9 @@ export function OnboardingForm() {
   return (
     <form action={action} className="grid gap-7">
       <section className="grid gap-4">
-        <div className="flex items-center gap-3 border-b border-[#eaf0e8] pb-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#eaf3e8] text-[#286846]"><Store size={18} /></span>
-          <div><h2 className="font-semibold text-[#193e32]">Tu negocio</h2><p className="text-sm text-[#77857c]">Esta será tu página para compartir.</p></div>
+        <div className="flex items-center gap-3 border-b border-[#D5E3E6] pb-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]"><Store size={18} /></span>
+          <div><h2 className="font-semibold text-[#0F3D47]">Tu negocio</h2><p className="text-sm text-[#3D6770]">Esta será tu página para compartir.</p></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="businessName" label="Nombre del negocio" placeholder="Ej. Studio Alma" required value={businessName} onChange={(event) => updateBusinessName(event.target.value)} />
@@ -62,10 +62,10 @@ export function OnboardingForm() {
               value={slug}
               onChange={(event) => updateSlug(event.target.value)}
             />
-            <p className="text-xs text-[#52745a]">Tu enlace quedará así:</p>
-            <p className="break-all rounded-lg bg-[#eff5ec] px-3 py-2 text-sm font-semibold text-[#286846]">citafacilrd.com/{slug || "tu-enlace"}</p>
-            <div className="flex items-start gap-2 rounded-xl bg-[#f5f7f2] p-3 text-xs leading-5 text-[#69796d]">
-              <Lightbulb size={15} className="mt-0.5 shrink-0 text-[#71916f]" />
+            <p className="text-xs text-[#3D6770]">Tu enlace quedará así:</p>
+            <p className="break-all rounded-lg bg-[#F5F8FA] px-3 py-2 text-sm font-semibold text-[#0F3D47]">citafacilrd.com/{slug || "tu-enlace"}</p>
+            <div className="flex items-start gap-2 rounded-xl bg-[#F5F8FA] p-3 text-xs leading-5 text-[#3D6770]">
+              <Lightbulb size={15} className="mt-0.5 shrink-0 text-[#3D6770]" />
               <span>Lo creamos automáticamente con el nombre del negocio. Si el enlace ya está ocupado, añade tu sector o ciudad, por ejemplo: studio-alma-santiago.</span>
             </div>
           </div>
@@ -76,9 +76,9 @@ export function OnboardingForm() {
       </section>
 
       <section className="grid gap-4">
-        <div className="flex items-center gap-3 border-b border-[#eaf0e8] pb-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#eaf3e8] text-[#286846]"><Check size={18} /></span>
-          <div><h2 className="font-semibold text-[#193e32]">Primera oferta</h2><p className="text-sm text-[#77857c]">Puedes personalizar todo después.</p></div>
+        <div className="flex items-center gap-3 border-b border-[#D5E3E6] pb-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]"><Check size={18} /></span>
+          <div><h2 className="font-semibold text-[#0F3D47]">Primera oferta</h2><p className="text-sm text-[#3D6770]">Puedes personalizar todo después.</p></div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="employeeName" label="Profesional" placeholder="Tu nombre o del equipo" required />
@@ -89,10 +89,10 @@ export function OnboardingForm() {
       </section>
 
       <section className="grid gap-4">
-        <div><h2 className="font-semibold text-[#193e32]">Días y horario de atención</h2><p className="mt-1 text-sm text-[#77857c]">Hora local: Santo Domingo.</p></div>
+        <div><h2 className="font-semibold text-[#0F3D47]">Días y horario de atención</h2><p className="mt-1 text-sm text-[#3D6770]">Hora local: Santo Domingo.</p></div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {weekdays.map((day, index) => <label key={day} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#e2eae1] bg-white px-3 text-sm text-[#466152] has-checked:border-[#6b9a75] has-checked:bg-[#f0f7ed]">
-            <input className="accent-[#286846]" type="checkbox" name="days" value={index} defaultChecked={index >= 1 && index <= 5} />{day}
+          {weekdays.map((day, index) => <label key={day} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#D5E3E6] bg-white px-3 text-sm text-[#0F3D47] has-checked:border-[#3D6770] has-checked:bg-[#F5F8FA]">
+            <input className="accent-[#0F3D47]" type="checkbox" name="days" value={index} defaultChecked={index >= 1 && index <= 5} />{day}
           </label>)}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -101,9 +101,9 @@ export function OnboardingForm() {
         </div>
       </section>
 
-      {state.message && <p role={state.status === "error" ? "alert" : "status"} className={`rounded-xl px-4 py-3 text-sm ${state.status === "error" ? "bg-[#fff0ed] text-[#943d33]" : "bg-[#eff7ec] text-[#376c48]"}`}>{state.message}</p>}
+      {state.message && <p role={state.status === "error" ? "alert" : "status"} className={`rounded-xl px-4 py-3 text-sm ${state.status === "error" ? "bg-[#fff0ed] text-[#943d33]" : "bg-[#F5F8FA] text-[#0F3D47]"}`}>{state.message}</p>}
       <Button type="submit" disabled={pending} className="min-h-12 w-full rounded-full">{pending ? "Preparando tu espacio…" : "Crear mi negocio"}<ArrowRight size={17} /></Button>
-      <p className="text-center text-xs leading-5 text-[#849087]">Al continuar, aceptas los términos de servicio. Los negocios nuevos pueden requerir aprobación antes de recibir reservas.</p>
+      <p className="text-center text-xs leading-5 text-[#3D6770]">Al continuar, aceptas los términos de servicio. Los negocios nuevos pueden requerir aprobación antes de recibir reservas.</p>
     </form>
   );
 }

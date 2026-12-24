@@ -11,7 +11,7 @@ export function CustomerCancelControl({ token }: { token: string }) {
   return <div className="grid gap-3"><Button type="button" variant="secondary" disabled={pending} onClick={() => {
     if (!window.confirm("¿Deseas cancelar esta cita?")) return;
     startTransition(async () => { const result = await cancelCustomerAppointmentAction(token); setMessage(result.message); if (result.ok) window.location.reload(); });
-  }}>{pending ? "Cancelando…" : "Cancelar cita"}</Button>{message && <p role="status" className="text-sm text-[#6b7c71]">{message}</p>}</div>;
+  }}>{pending ? "Cancelando…" : "Cancelar cita"}</Button>{message && <p role="status" className="text-sm text-[#3D6770]">{message}</p>}</div>;
 }
 
 export function CustomerRescheduleControl({ token, businessSlug, serviceId, employeeId, timezone }: { token: string; businessSlug: string; serviceId: string; employeeId: string; timezone: string }) {
@@ -26,8 +26,8 @@ export function CustomerRescheduleControl({ token, businessSlug, serviceId, empl
     startLoading(async () => { const result = await getPublicAvailableSlotsAction({ businessSlug, serviceId, employeeId, date }); if (active) { setSlots(result.slots); setSelected(""); setMessage(result.message); } });
     return () => { active = false; };
   }, [businessSlug, date, employeeId, serviceId]);
-  return <div className="grid gap-3 border-t border-[#eaf0e8] pt-5"><h2 className="font-semibold text-[#294a37]">¿Necesitas otro horario?</h2><input aria-label="Nueva fecha de la cita" type="date" min={date} value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 rounded-xl border border-[#dce5dc] px-3 text-sm"/>
-    {loading ? <p className="text-sm text-[#718077]">Buscando horarios…</p> : slots.length ? <div className="grid grid-cols-3 gap-2">{slots.map((slot) => <button key={slot} type="button" aria-pressed={selected === slot} onClick={() => setSelected(slot)} className={`min-h-10 rounded-xl border text-sm ${selected === slot ? "border-[#286846] bg-[#286846] text-white" : "border-[#dce7db] bg-white text-[#3e604a]"}`}>{new Intl.DateTimeFormat("es-DO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(slot))}</button>)}</div> : <p className="text-sm text-[#718077]">{message}</p>}
-    <Button type="button" disabled={!selected || saving} onClick={() => startSaving(async () => { const result = await rescheduleCustomerAppointmentAction({ token, newStart: selected, newEmployeeId: employeeId }); setMessage(result.message); if (result.ok) window.location.reload(); })}>{saving ? "Actualizando…" : "Cambiar horario"}</Button>{message && <p role="status" className="text-xs text-[#718077]">{message}</p>}
+  return <div className="grid gap-3 border-t border-[#D5E3E6] pt-5"><h2 className="font-semibold text-[#0F3D47]">¿Necesitas otro horario?</h2><input aria-label="Nueva fecha de la cita" type="date" min={date} value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 rounded-xl border border-[#D5E3E6] px-3 text-sm"/>
+    {loading ? <p className="text-sm text-[#3D6770]">Buscando horarios…</p> : slots.length ? <div className="grid grid-cols-3 gap-2">{slots.map((slot) => <button key={slot} type="button" aria-pressed={selected === slot} onClick={() => setSelected(slot)} className={`min-h-10 rounded-xl border text-sm ${selected === slot ? "border-[#0F3D47] bg-[#0F3D47] text-white" : "border-[#D5E3E6] bg-white text-[#0F3D47]"}`}>{new Intl.DateTimeFormat("es-DO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(slot))}</button>)}</div> : <p className="text-sm text-[#3D6770]">{message}</p>}
+    <Button type="button" disabled={!selected || saving} onClick={() => startSaving(async () => { const result = await rescheduleCustomerAppointmentAction({ token, newStart: selected, newEmployeeId: employeeId }); setMessage(result.message); if (result.ok) window.location.reload(); })}>{saving ? "Actualizando…" : "Cambiar horario"}</Button>{message && <p role="status" className="text-xs text-[#3D6770]">{message}</p>}
   </div>;
 }

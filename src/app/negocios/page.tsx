@@ -49,15 +49,16 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
 
   return (
     <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
+      <div className="band">
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-5 sm:px-8">
         <BrandMark />
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/planes" className="hidden px-3 py-2 text-sm font-semibold text-[#345c4a] hover:text-[#17704e] sm:inline-flex">Planes</Link>
+          <Link href="/planes" className="hidden px-3 py-2 text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47] sm:inline-flex">Planes</Link>
           {user ? (
             <ButtonLink href="/cuenta">Mi cuenta</ButtonLink>
           ) : (
             <>
-              <Link href="/login" className="px-3 py-2 text-sm font-semibold text-[#345c4a] hover:text-[#17704e]">Iniciar sesión</Link>
+              <Link href="/login" className="px-3 py-2 text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Iniciar sesión</Link>
               <ButtonLink href="/registro?tipo=cliente">Registrarme</ButtonLink>
             </>
           )}
@@ -65,49 +66,51 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
       </header>
 
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-4 pt-6 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6a876c]">Explorar</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3D6770]">Explorar</p>
         <h1 className="mt-3 max-w-2xl text-5xl leading-none [font-family:Georgia,serif]">Encuentra dónde reservar tu próxima cita</h1>
         <form action="/negocios" method="get" className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row" role="search">
           {category && <input type="hidden" name="categoria" value={category} />}
           <label className="relative flex-1">
             <span className="sr-only">Buscar negocios</span>
-            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7d8f84]" />
-            <input name="q" defaultValue={term} maxLength={60} placeholder="Nombre, tipo de servicio o dirección" className="min-h-12 w-full rounded-xl border border-[#d8e3d9] bg-white pl-10 pr-3 text-sm text-[#0F3D47]" />
+            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3D6770]" />
+            <input name="q" defaultValue={term} maxLength={60} placeholder="Nombre, tipo de servicio o dirección" className="min-h-12 w-full rounded-xl border border-[#D5E3E6] bg-white pl-10 pr-3 text-sm text-[#0F3D47]" />
           </label>
           <button type="submit" className="button-primary min-h-12 justify-center !bg-[#F59E7B] !text-[#0F3D47]">Buscar</button>
         </form>
         {categories.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2" aria-label="Categorías">
-            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>Todos</Link>
+            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>Todos</Link>
             {categories.map((item) => (
-              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#dce5dc] bg-white text-[#51695b]"}`}>{item}</Link>
+              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>{item}</Link>
             ))}
           </nav>
         )}
       </section>
 
-      <section className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-4 sm:px-8" aria-live="polite">
-        <p className="mb-4 text-sm text-[#78867c]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
+      </div>
+
+      <section className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-8 sm:px-8" aria-live="polite">
+        <p className="mb-4 text-sm text-[#3D6770]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
         {list.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d5e0d6] bg-white/60 px-6 py-12 text-center">
+          <div className="rounded-3xl border border-dashed border-[#D5E3E6] bg-white/60 px-6 py-12 text-center">
             <p className="font-semibold">No encontramos negocios con esa búsqueda.</p>
-            <p className="mt-1.5 text-sm text-[#78867c]">Prueba con otra palabra o quita los filtros.</p>
+            <p className="mt-1.5 text-sm text-[#3D6770]">Prueba con otra palabra o quita los filtros.</p>
             <ButtonLink href="/negocios" variant="secondary" className="mt-5">Ver todos los negocios</ButtonLink>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((business) => (
-              <article key={business.id} className="flex flex-col rounded-3xl border border-[#0F3D47]/10 bg-white p-5 transition duration-300 hover:-translate-y-1.5 hover:border-[#F59E7B] motion-reduce:transform-none shadow-[0_16px_40px_-32px_rgba(24,63,47,.32)]">
+              <article key={business.id} className="flex flex-col rounded-3xl border border-[#0F3D47]/10 bg-white p-5 transition duration-300 hover:-translate-y-1.5 hover:border-[#F59E7B] motion-reduce:transform-none shadow-[0_16px_40px_-32px_rgba(15,61,71,.32)]">
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white" style={{ backgroundColor: safeColor(business.brand_color) }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</span>
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold">{business.name}</h2>
-                    {business.category && <p className="truncate text-xs font-medium text-[#6a876c]">{business.category}</p>}
+                    {business.category && <p className="truncate text-xs font-medium text-[#3D6770]">{business.category}</p>}
                   </div>
                 </div>
-                {(business.tagline || business.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#5b7063]">{business.tagline || business.description}</p>}
-                {business.address && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#78867c]"><MapPin size={14} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{business.address}</span></p>}
-                <ButtonLink href={`/${business.slug}`} className="mt-5 w-full !bg-[#0F3D47]">Ver servicios y reservar</ButtonLink>
+                {(business.tagline || business.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#3D6770]">{business.tagline || business.description}</p>}
+                {business.address && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#3D6770]"><MapPin size={14} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{business.address}</span></p>}
+                <ButtonLink href={`/${business.slug}`} className="mt-5 w-full">Ver servicios y reservar</ButtonLink>
               </article>
             ))}
           </div>
