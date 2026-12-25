@@ -1,3 +1,4 @@
+import { SaveLink } from "@/features/booking/save-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarCheck2, CheckCircle2, Clock3, MapPin } from "lucide-react";
@@ -50,6 +51,7 @@ export default async function CustomerAppointmentPage({ params }: { params: Prom
       <p className="mt-2 text-[#3D6770]">Hola{customer?.name ? `, ${customer.name}` : ""}. Aquí puedes consultar los detalles de tu reserva.</p>
       <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#F5F8FA] p-4"><CheckCircle2 size={19} className="text-[#3D6770]"/><div><p className="font-semibold text-[#0F3D47]">{business.name}</p><div className="mt-1"><AppointmentStatusBadge status={appointment.status} /></div></div></div>
       <dl className="mt-5 grid gap-4 border-b border-[#D5E3E6] pb-5 text-sm"><div><dt className="text-xs font-medium text-[#3D6770]">Servicio</dt><dd className="mt-1 font-semibold text-[#0F3D47]">{appointment.service_name}</dd></div><div><dt className="text-xs font-medium text-[#3D6770]">Fecha y hora</dt><dd className="mt-1 flex items-center gap-2 font-semibold text-[#0F3D47]"><Clock3 size={15}/>{formatBusinessTime(appointment.starts_at, business.timezone)}</dd></div>{business.address && <div><dt className="text-xs font-medium text-[#3D6770]">Dirección</dt><dd className="mt-1 flex items-center gap-2 text-[#3D6770]"><MapPin size={15}/>{business.address}</dd></div>}{customer?.phone && <div><dt className="text-xs font-medium text-[#3D6770]">Teléfono de contacto</dt><dd className="mt-1 text-[#3D6770]">{customer.phone}</dd></div>}</dl>
+      {canCancel && <SaveLink />}
       {canCancel && <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
         <a href={calendarUrl} target="_blank" rel="noreferrer" className="rounded-full bg-[#F59E7B] px-4 py-2">Añadir a mi calendario</a>
         {business.address && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`} target="_blank" rel="noreferrer" className="rounded-full border border-[#0F3D47] px-4 py-2">Cómo llegar</a>}
