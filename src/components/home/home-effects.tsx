@@ -63,9 +63,10 @@ add(new T.CylinderGeometry(.09,.09,4.6,16),I,-1,-1,0);
 const discs=[P,D,I,P].map((m,i)=>add(new T.CylinderGeometry(.75-i*.06,.75-i*.06,.22,40),m,-1,-.6-i*.6,0));
 const ball=add(new T.SphereGeometry(.28,32,32),I,0,0,0),path=new T.CatmullRomCurve3([[-1,.3,.4],[.6,.5,1.3],[2,-.7,.5],[3.6,-.3,1.1],[4.5,1.3,.3]].map(p=>new T.Vector3(...p)));
 let mx=0,my=0;addEventListener('touchmove',e=>{mx=e.touches[0].clientX/innerWidth-.5;my=e.touches[0].clientY/innerHeight-.5},{passive:true});addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+let seen=true;const watch=new window.IntersectionObserver(([e])=>{seen=e.isIntersecting});watch.observe(c);observers.push(watch);
 const draw=ms=>{const t=calm.matches?0:ms/1000,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.floor(w*r.getPixelRatio())){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 g.scale.setScalar(Math.min(1,w/h));rings.forEach((o,i)=>o.rotation.z=t*(i%2?-.4:.25)+i);hand.rotation.z=-t;discs.forEach((o,i)=>o.position.y=-.6-i*.6+Math.sin(t*2+i)*.14);ball.position.copy(path.getPoint((t*.25)%1));
-if(!calm.matches){g.rotation.y+=(mx*.6-.2+scrollY*.0016-g.rotation.y)*.05;g.position.y=Math.sin(t)*.18;g.rotation.x+=(my*.35-g.rotation.x)*.05}r.render(sc,cam);if(!calm.matches)requestAnimationFrame(draw)};requestAnimationFrame(draw)})();
+if(!calm.matches){g.rotation.y+=(mx*.6-.2+scrollY*.0016-g.rotation.y)*.05;g.position.y=Math.sin(t)*.18;g.rotation.x+=(my*.35-g.rotation.x)*.05}if(seen)r.render(sc,cam);if(!calm.matches)requestAnimationFrame(draw)};requestAnimationFrame(draw)})();
 
 if(!calm.matches){
 const fx=[...root.querySelectorAll('.facts>*,.sheet>*,.row>*,.card span,.steps li,.demo>*,h2.t,footer>*')];
@@ -83,7 +84,7 @@ addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')glow.style.opacity=0
 }
 
 (()=>{const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Santo_Domingo',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),clk=$('#clk');
-const tick=()=>{const d=new Date(),[h,m,sec]=fmt.format(d).split(':').map(Number),f=calm.matches?0:d.getMilliseconds()/1000,S=sec+f;
+let first=true;const tick=()=>{const box=clk.getBoundingClientRect();if(!first&&(box.bottom<0||box.top>window.innerHeight))return;first=false;const d=new Date(),[h,m,sec]=fmt.format(d).split(':').map(Number),f=calm.matches?0:d.getMilliseconds()/1000,S=sec+f;
 $('#ss').style.setProperty('--a',S*6+'deg');$('#mm').style.setProperty('--a',(m+S/60)*6+'deg');$('#hh').style.setProperty('--a',(h%12+m/60)*30+'deg');
 $('#now').textContent=d.toLocaleTimeString('es-DO',{timeZone:'America/Santo_Domingo',hour:'numeric',minute:'2-digit',second:'2-digit'})};tick();setInterval(tick,calm.matches?1000:50);
 if(calm.matches)return;

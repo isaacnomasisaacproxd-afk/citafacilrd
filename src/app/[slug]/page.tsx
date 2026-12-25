@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PublicBusinessChatbot } from "@/components/public-business-chatbot";
 import { QuickAssistant } from "@/components/quick-assistant";
+import { BrandMark } from "@/components/brand-mark";
 import { ShareLink } from "@/components/share-link";
 import { getPageSettings } from "@/features/page-settings/data";
 import { formatDop } from "@/lib/format";
@@ -45,10 +46,21 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
     { question: "¿Dónde están?", answer: business.address ?? "El negocio no ha publicado su dirección." },
     { question: "Contacto", answer: business.phone ?? business.whatsapp ?? "El negocio no ha publicado un teléfono." },
   ];
+  // Datos para buscadores. Se escapa "<" para que un texto no pueda cerrar la etiqueta.
+  const structured = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: business.name,
+    url: `https://citafacilrd.com/${business.slug}`,
+    address: business.address ? { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "DO" } : undefined,
+    telephone: business.phone ?? undefined,
+    makesOffer: (services ?? []).map((s) => ({ "@type": "Offer", price: s.price, priceCurrency: "DOP", itemOffered: { "@type": "Service", name: s.name } })),
+  }).replace(/</g, "\\u003c");
   const pill = "rounded-full border border-current px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5";
 
   return <main className="min-h-screen bg-[#F5F8FA]">
-    <header className="border-b border-[#D5E3E6] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><Link href="/" className="text-sm font-semibold tracking-tight text-[#0F3D47]">CitaFácilRD</Link><span className="rounded-full bg-[#F5F8FA] px-3 py-1.5 text-xs font-medium text-[#3D6770]">Reserva directa</span></div></header>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
+    <header className="border-b border-[#D5E3E6] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><BrandMark compact /><span className="rounded-full bg-[#F5F8FA] px-3 py-1.5 text-xs font-medium text-[#3D6770]">Reserva directa</span></div></header>
     {settings?.announcement && <p className="px-5 py-3 text-center text-sm font-semibold" style={{ background: accent, color: accentText }}>{settings.announcement}</p>}
     <section className={`relative overflow-hidden ${light ? "bg-[#d5e3e6] text-[#0F3D47] [&_h1]:text-[#0F3D47] [&_p]:!text-[#0F3D47] [&_span]:text-[#0F3D47] [&_a]:text-[#0F3D47]" : "bg-[#0F3D47] text-white"} ${settings?.cover_style === "aurora" ? "cover-aurora" : ""}`}><div className="absolute inset-0 opacity-25" style={{ background: `radial-gradient(circle at 80% 10%, ${business.brand_color ?? "#7F9EA5"}, transparent 34%)` }} /><div className="relative mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-end"><div><p className="text-sm font-semibold text-[#F59E7B]">{business.category}</p><h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">{business.name}</h1><p className="mt-4 max-w-2xl text-lg leading-8 text-white/75">{business.tagline ?? business.description ?? "Elige el servicio y encuentra el horario que mejor te convenga."}</p><div className="mt-6 flex flex-wrap gap-4 text-sm text-white/75">{business.address && <span className="flex items-center gap-2"><MapPin size={16} />{business.address}</span>}{business.phone && <a href={`tel:${business.phone}`} className="flex items-center gap-2 hover:text-white"><Phone size={16} />{business.phone}</a>}</div></div>{hasServices && <ButtonLink href={`/${business.slug}/reservar`} className="rounded-full px-6" style={{ background: accent, color: accentText }}>{settings?.button_label ?? "Reservar ahora"} <ArrowRight size={17} /></ButtonLink>}</div></section>
     <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 pt-6 text-[#0F3D47]">
