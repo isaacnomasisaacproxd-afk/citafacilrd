@@ -1,3 +1,4 @@
+import { Tutorial } from "@/components/tutorial";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/features/dashboard/shell";
@@ -52,6 +53,7 @@ export default async function BusinessAppLayout({ children }: Readonly<{ childre
         </div>
       )}
       {children}
+      <Tutorial audience="negocio" />
     </DashboardShell>
   );
 }

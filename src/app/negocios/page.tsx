@@ -1,3 +1,4 @@
+import { Tutorial } from "@/components/tutorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Search } from "lucide-react";
@@ -116,6 +117,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
           </div>
         )}
       </section>
+      <Tutorial audience="cliente" />
     </main>
   );
 }
