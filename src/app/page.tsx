@@ -43,7 +43,6 @@ export default async function Home() {
   return (
     <>
     <div className="hm">
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Instrument+Serif&display=swap" />
       <div className="bar" id="bar" aria-hidden="true" />
       <header className="top">
         <BrandMark />

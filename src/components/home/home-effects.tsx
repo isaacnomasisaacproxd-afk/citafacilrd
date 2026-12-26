@@ -47,10 +47,12 @@ root.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>vt(()=>{[...b.par
 $('#ok').onclick=()=>{vt(()=>$('#te').textContent='✓ Así se vería tu confirmación.');if(!calm.matches)$('.ticket').animate([{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) rotateY(360deg)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'})};
 addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||calm.matches)return;const r=b.getBoundingClientRect(),i=document.createElement('i');i.className='rip';i.style.left=e.clientX-r.left+'px';i.style.top=e.clientY-r.top+'px';b.append(i);setTimeout(()=>i.remove(),600)});
 
-(async()=>{const no=()=>root.classList.add('no3d');const T=await new Promise((done)=>{if(window.THREE)return done(window.THREE);const tag=document.createElement('script');tag.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';tag.onload=()=>done(window.THREE);tag.onerror=()=>done(null);document.head.append(tag)});if(!T)return no();if(!alive)return;const c=$('#gl');let r;try{r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){return no()}
+(async()=>{const no=()=>root.classList.add('no3d');const net=navigator.connection;if(net?.saveData||/2g/.test(net?.effectiveType??'')||(navigator.deviceMemory??8)<=2)return no();
+await new Promise((done)=>{const idle=()=>window.requestIdleCallback?window.requestIdleCallback(done,{timeout:1500}):window.setTimeout(done,300);if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})});if(!alive)return;
+const T=await new Promise((done)=>{if(window.THREE)return done(window.THREE);const tag=document.createElement('script');tag.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';tag.onload=()=>done(window.THREE);tag.onerror=()=>done(null);document.head.append(tag)});if(!T)return no();if(!alive)return;const c=$('#gl');let r;try{r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){return no()}
 renderer=r;
 c.addEventListener('webglcontextlost',no);
-r.setPixelRatio(Math.min(devicePixelRatio,2));
+r.setPixelRatio(Math.min(devicePixelRatio,window.innerWidth<761?1.5:2));
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,60),g=new T.Group();cam.position.z=15;sc.add(g,new T.AmbientLight(0x7fa8b0,.6));
 const L=(col,i,x,y,z)=>{const l=new T.PointLight(col,i);l.position.set(x,y,z);sc.add(l)};L(0xffffff,1,5,6,8);L(0xF59E7B,1.2,-6,-3,4);L(0x3fd0e0,1,6,-4,-2);
 const M=col=>new T.MeshStandardMaterial({color:col,metalness:.45,roughness:.22}),P=M(0xF59E7B),D=M(0x17606f),I=M(0xF5F8FA);

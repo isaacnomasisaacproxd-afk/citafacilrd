@@ -250,3 +250,6 @@ main input:user-invalid { border-color: #b42318; animation: shake .35s; }
 @keyframes shimmer-spin { to { rotate: 360deg; } }
 .float-bar { animation: rise .6s .3s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .skeleton, .empty-state, .empty-state::before, .float-bar, main input:user-invalid { animation: none; } }
+
+/* Celular: 16px evita que iPhone haga zoom al tocar un campo; botones fáciles de pulsar. */
+@media (max-width: 760px) { input, select, textarea { font-size: 16px !important; } .hm .dock a { min-height: 44px; display: flex; align-items: center; } }
