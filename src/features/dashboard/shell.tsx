@@ -6,6 +6,7 @@ import { signOutAction } from "@/lib/actions/auth";
 const navItems = [
   { href: "/app", label: "Resumen", icon: LayoutDashboard },
   { href: "/app/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/app/resenas", label: "Reseñas", icon: MessageSquareHeart },
   { href: "/app/estadisticas", label: "Estadísticas", icon: BarChart3 },
   { href: "/app/reportes", label: "Reportes", icon: FileText },
   { href: "/app/servicios", label: "Servicios", icon: Watch },

@@ -253,3 +253,8 @@ main input:user-invalid { border-color: #b42318; animation: shake .35s; }
 
 /* Celular: 16px evita que iPhone haga zoom al tocar un campo; botones fáciles de pulsar. */
 @media (max-width: 760px) { input, select, textarea { font-size: 16px !important; } .hm .dock a { min-height: 44px; display: flex; align-items: center; } }
+.star-picker { display: flex; flex-direction: row-reverse; justify-content: flex-end; font-size: 2.4rem; line-height: 1; }
+.star-picker label { cursor: pointer; padding: 0 3px; color: #d5e3e6; transition: color .2s, scale .2s; }
+.star-picker label:hover { scale: 1.2; }
+.star-picker input:checked ~ span label, .star-picker span:has(input:checked) ~ span label, .star-picker span:has(input:checked) label, .star-picker label:hover, .star-picker span:hover ~ span label { color: #f59e7b; }
+.star-picker span:has(input:focus-visible) label { outline: 2px solid #0f3d47; }

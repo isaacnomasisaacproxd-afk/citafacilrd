@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { average, getReviews } from "@/features/reviews/data";
 import { getMedia } from "@/features/media/data";
 import { Tutorial } from "@/components/tutorial";
 import type { Metadata } from "next";
@@ -49,6 +50,8 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
   const { data: categoryRows } = await supabase.from("businesses").select("category").eq("status", "active").limit(300);
   const categories = Array.from(new Set((categoryRows ?? []).map((row) => (row.category ?? "").trim()).filter(Boolean))).sort().slice(0, 12);
   const media = await getMedia((businesses ?? []).map((business) => business.id));
+  const reviews = (await getReviews((businesses ?? []).map((business) => business.id))) ?? [];
+  const rating = (id: string) => reviews.filter((r) => r.business_id === id);
   const photo = (id: string, kind: string) => media.find((item) => item.business_id === id && item.kind === kind)?.url;
   // Primero los negocios con fotos; el resto conserva el orden por nombre.
   const list = [...(businesses ?? [])].sort((a, b) => Number(media.some((item) => item.business_id === b.id)) - Number(media.some((item) => item.business_id === a.id)));
@@ -116,6 +119,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
                     {business.category && <p className="truncate text-xs font-medium text-[#3D6770]">{business.category}</p>}
                   </div>
                 </div>
+                {rating(business.id).length > 0 && <p className="mt-3 text-sm font-semibold"><span className="text-[#c9653f]">★</span> {average(rating(business.id))} <span className="font-normal text-[#4D737C]">({rating(business.id).length})</span></p>}
                 {(business.tagline || business.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#3D6770]">{business.tagline || business.description}</p>}
                 {business.address && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#3D6770]"><MapPin size={14} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{business.address}</span></p>}
                 <ButtonLink href={`/${business.slug}`} className="mt-5 w-full">Ver servicios y reservar</ButtonLink>

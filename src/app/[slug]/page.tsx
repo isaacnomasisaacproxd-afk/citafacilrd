@@ -9,6 +9,7 @@ import { QuickAssistant } from "@/components/quick-assistant";
 import { BrandMark } from "@/components/brand-mark";
 import { ShareLink } from "@/components/share-link";
 import { getMedia } from "@/features/media/data";
+import { average, getReviews, stars } from "@/features/reviews/data";
 import { getPageSettings } from "@/features/page-settings/data";
 import { formatDop } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,7 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
   const logo = media.find((item) => item.kind === "logo")?.url;
   const cover = media.find((item) => item.kind === "cover")?.url;
   const gallery = media.filter((item) => item.kind === "gallery");
+  const reviews = (await getReviews([business.id])) ?? [];
   const light = settings?.cover_style === "claro";
   const accent = settings?.accent ?? "#F59E7B";
   // Texto legible sobre cualquier color elegido.
@@ -78,6 +80,15 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
     </div>
     {gallery.length > 0 && <section aria-label="Galería" className="mx-auto max-w-6xl px-5 pt-8"><div className="flex snap-x gap-3 overflow-x-auto pb-3">{gallery.map((item, i) => <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className="shrink-0 snap-start"><img src={item.url} alt={`Foto ${i + 1} de ${business.name}`} loading="lazy" className="h-48 w-64 rounded-2xl object-cover transition hover:scale-[1.03]" /></a>)}</div></section>}
     <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Servicios</p><h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F3D47]">Encuentra lo que necesitas</h2></div><p className="text-sm text-[#3D6770]">Precios en pesos dominicanos</p></div>{hasServices ? <div className="mt-7 grid gap-4 md:grid-cols-2">{services!.map((service) => <Card key={service.id} className="rounded-2xl p-5"><div className="flex items-start justify-between gap-4"><div><h3 className="font-semibold text-[#0F3D47]">{service.name}</h3><p className="mt-1 text-sm text-[#3D6770]">{service.duration_minutes} minutos</p>{service.description && <p className="mt-3 text-sm leading-6 text-[#3D6770]">{service.description}</p>}</div><Sparkles size={19} className="shrink-0 text-[#3D6770]" /></div><div className="mt-5 flex items-center justify-between border-t border-[#F5F8FA] pt-4"><span className="text-lg font-semibold text-[#0F3D47]">{formatDop(service.price)}</span><Link href={`/${business.slug}/reservar?service=${service.id}`} className="text-sm font-semibold text-[#0F3D47] hover:underline">Elegir servicio</Link></div></Card>)}</div> : <Card className="mt-7 rounded-2xl p-6 text-sm text-[#3D6770]">Este negocio está preparando su catálogo de servicios. Vuelve pronto.</Card>}</section>
+    {reviews.length > 0 && <section aria-labelledby="opiniones" className="mx-auto max-w-6xl px-5 py-12 text-[#0F3D47]">
+      <h2 id="opiniones" className="text-4xl">Opiniones <span className="text-2xl">★ {average(reviews)} ({reviews.length})</span></h2>
+      <p className="mt-1 text-sm text-[#3D6770]">De clientes con una cita completada.</p>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">{reviews.slice(0, 6).map((r) => <article key={r.id} className="rounded-2xl border border-[#D5E3E6] bg-white p-5">
+        <p className="text-[#c9653f]" aria-label={`${r.rating} de 5`}>{stars(r.rating)}</p><p className="text-sm font-semibold">{r.author_name}</p>
+        {r.comment && <p className="mt-2 text-sm">{r.comment}</p>}
+        {r.reply && <p className="mt-3 border-l-4 border-[#F59E7B] pl-3 text-sm text-[#3D6770]"><b>{business.name}:</b> {r.reply}</p>}
+      </article>)}</div>
+    </section>}
     <footer className="border-t border-[#D5E3E6] bg-white px-5 py-6 text-center text-xs text-[#4D737C]">Reservas en línea con CitaFácilRD · {business.timezone.replaceAll("_", " ")}</footer>
     {aiEnabled ? <PublicBusinessChatbot businessSlug={business.slug} businessName={business.name} /> : <QuickAssistant className="bottom-4" title={`Asistente de ${business.name}`} answers={answers} />}
     {hasServices && <nav aria-label="Acciones rápidas" className="float-bar fixed bottom-4 left-4 right-24 z-30 flex gap-2 rounded-full border border-[#D5E3E6] bg-white/90 p-1.5 shadow-xl backdrop-blur sm:hidden">
