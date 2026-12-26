@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-img-element */
+import { getMedia } from "@/features/media/data";
 import { Tutorial } from "@/components/tutorial";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -46,7 +48,10 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
 
   const { data: categoryRows } = await supabase.from("businesses").select("category").eq("status", "active").limit(300);
   const categories = Array.from(new Set((categoryRows ?? []).map((row) => (row.category ?? "").trim()).filter(Boolean))).sort().slice(0, 12);
-  const list = businesses ?? [];
+  const media = await getMedia((businesses ?? []).map((business) => business.id));
+  const photo = (id: string, kind: string) => media.find((item) => item.business_id === id && item.kind === kind)?.url;
+  // Primero los negocios con fotos; el resto conserva el orden por nombre.
+  const list = [...(businesses ?? [])].sort((a, b) => Number(media.some((item) => item.business_id === b.id)) - Number(media.some((item) => item.business_id === a.id)));
 
   return (
     <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
@@ -92,6 +97,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
 
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-8 sm:px-8" aria-live="polite">
         <p className="mb-4 text-sm text-[#3D6770]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
+        {(term || category) && <p className="-mt-2 mb-4"><Link href="/negocios" className="text-sm font-semibold underline">Limpiar búsqueda</Link></p>}
         {list.length === 0 ? (
           <div className="empty-state rounded-3xl border border-dashed border-[#D5E3E6] bg-white/60 px-6 py-12 text-center">
             <p className="font-semibold">No encontramos negocios con esa búsqueda.</p>
@@ -102,8 +108,9 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((business) => (
               <article key={business.id} className="flex flex-col rounded-3xl border border-[#0F3D47]/10 bg-white p-5 transition duration-300 hover:-translate-y-1.5 hover:border-[#F59E7B] motion-reduce:transform-none shadow-[0_16px_40px_-32px_rgba(15,61,71,.32)]">
+                {photo(business.id, "cover") && <img src={photo(business.id, "cover")} alt="" loading="lazy" className="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] max-w-none rounded-t-3xl object-cover" />}
                 <div className="flex items-center gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white" style={{ backgroundColor: safeColor(business.brand_color) }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</span>
+                  {photo(business.id, "logo") ? <img src={photo(business.id, "logo")} alt="" loading="lazy" className="size-12 shrink-0 rounded-2xl object-cover" /> : <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white" style={{ backgroundColor: safeColor(business.brand_color) }} aria-hidden="true">{business.name.trim().charAt(0).toUpperCase()}</span>}
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold">{business.name}</h2>
                     {business.category && <p className="truncate text-xs font-medium text-[#3D6770]">{business.category}</p>}
