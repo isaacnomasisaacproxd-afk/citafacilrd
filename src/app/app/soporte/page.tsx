@@ -43,6 +43,6 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       </form>
     </Card>
     <Card className="p-5"><h2 className="font-semibold">Solicitudes recientes</h2><div className="mt-4 divide-y divide-[#F5F8FA]">{requests?.length ? requests.map((request) => <div key={request.id} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{request.subject}</p><span className="text-xs text-[#3D6770]">{request.status === "open" ? "Abierta" : request.status === "answered" ? "Respondida" : "Cerrada"}{request.priority ? " · Prioritaria" : ""}</span></div><p className="mt-1 text-xs text-[#3D6770]">{new Intl.DateTimeFormat("es-DO",{dateStyle:"medium"}).format(new Date(request.created_at))}</p>{request.admin_reply && <p className="mt-2 rounded-xl bg-[#F5F8FA] p-3 text-sm">{request.admin_reply}</p>}</div>) : <p className="py-8 text-center text-sm text-[#3D6770]">Todavía no has enviado solicitudes.</p>}</div></Card>
-    <p className="text-xs text-[#7F9EA5]">La atención prioritaria se marca según las funciones de tu plan. Los tiempos de respuesta dependen del equipo de soporte.</p>
+    <p className="text-xs text-[#4D737C]">La atención prioritaria se marca según las funciones de tu plan. Los tiempos de respuesta dependen del equipo de soporte.</p>
   </div>;
 }

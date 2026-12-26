@@ -20,7 +20,7 @@ export function LoginForm({ nextPath = "" }: { nextPath?: string }) {
           <label className="text-sm font-semibold text-[#0F3D47]" htmlFor="login-password">Contraseña</label>
           <Link href="/recuperar" className="text-xs font-semibold text-[#0F3D47] hover:text-[#0F3D47]">¿La olvidaste?</Link>
         </div>
-        <input id="login-password" name="password" type="password" autoComplete="current-password" minLength={8} maxLength={128} required className="min-h-11 w-full rounded-xl border border-[#D5E3E6] bg-white px-3.5 text-sm text-[#0F3D47] outline-none transition placeholder:text-[#7F9EA5] focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70" />
+        <input id="login-password" name="password" type="password" autoComplete="current-password" minLength={8} maxLength={128} required className="min-h-11 w-full rounded-xl border border-[#D5E3E6] bg-white px-3.5 text-sm text-[#0F3D47] outline-none transition placeholder:text-[#4D737C] focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70" />
       </div>
       <AuthFeedback status={state.status} message={state.message} />
       <Button type="submit" className="min-h-12 w-full" disabled={pending}>

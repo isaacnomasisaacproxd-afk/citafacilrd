@@ -137,7 +137,7 @@ export default async function AccountPage() {
           </Card>
         )}
 
-        <p className="text-xs text-[#7F9EA5]">Aquí aparecen las citas reservadas con el correo {email || "de tu cuenta"}. Usa ese mismo correo al reservar.</p>
+        <p className="text-xs text-[#4D737C]">Aquí aparecen las citas reservadas con el correo {email || "de tu cuenta"}. Usa ese mismo correo al reservar.</p>
       </div>
     </main>
   );

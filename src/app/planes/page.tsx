@@ -52,7 +52,7 @@ export default async function PlansPage() {
                 <span className="text-4xl font-semibold tracking-tight">{free ? "Gratis" : formatUsd(plan.priceUsd ?? 0)}</span>
                 {!free && <span className="text-sm text-[#3D6770]">/ mes</span>}
               </p>
-              <p className="mt-1 min-h-5 text-xs text-[#7F9EA5]">{!free && plan.priceDop ? `Referencia: ${formatDop(plan.priceDop)} al mes` : ""}</p>
+              <p className="mt-1 min-h-5 text-xs text-[#4D737C]">{!free && plan.priceDop ? `Referencia: ${formatDop(plan.priceDop)} al mes` : ""}</p>
               <ul className="mt-5 grid flex-1 gap-2.5 text-sm text-[#0F3D47]">
                 {planHighlights(plan).map((item) => (
                   <li key={item} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[#0F3D47]" />{item}</li>
@@ -85,7 +85,7 @@ export default async function PlansPage() {
             <p className="mt-1.5 text-sm leading-6 text-[#3D6770]">Tu plan se renueva cada mes con corte el día 29. Te avisamos el 27 y el 28 y, si no renuevas, el 29 tu negocio vuelve al plan Gratis.</p>
           </div>
         </div>
-        <p className="mt-5 text-xs text-[#7F9EA5]">Los precios en pesos dominicanos son solo una referencia. El monto cobrado y mostrado por PayPal es el precio en dólares.</p>
+        <p className="mt-5 text-xs text-[#4D737C]">Los precios en pesos dominicanos son solo una referencia. El monto cobrado y mostrado por PayPal es el precio en dólares.</p>
       </section>
     </main>
   );

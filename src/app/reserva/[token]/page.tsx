@@ -58,7 +58,7 @@ export default async function CustomerAppointmentPage({ params }: { params: Prom
       </div>}
       {canCancel && <div className="mt-5 grid gap-5"><CustomerRescheduleControl token={token} businessSlug={business.slug} serviceId={appointment.service_id ?? ""} employeeId={appointment.employee_id} timezone={business.timezone}/><CustomerCancelControl token={token}/></div>}
       {transferSettings?.accepts_transfer && amountDue > 0 && ["pending_payment", "confirmed"].includes(appointment.status) && <div className="mt-6"><TransferForm token={token} amountDue={amountDue} instructions={transferSettings.bank_instructions}/></div>}
-      <p className="mt-5 text-center text-xs leading-5 text-[#7F9EA5]">Guarda este enlace para volver a consultar tu reserva. No lo compartas públicamente.</p>
+      <p className="mt-5 text-center text-xs leading-5 text-[#4D737C]">Guarda este enlace para volver a consultar tu reserva. No lo compartas públicamente.</p>
     </Card>
   </div></main>;
 }

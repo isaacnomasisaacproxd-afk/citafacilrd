@@ -32,7 +32,7 @@ function labelDate(key: string) {
   return new Intl.DateTimeFormat("es-DO", { day: "2-digit", month: "short", timeZone: "UTC" }).format(new Date(`${key}T12:00:00Z`));
 }
 function Trend({ current, previous }: { current: number; previous: number }) {
-  if (previous <= 0) return <span className="text-xs text-[#7F9EA5]">Sin comparación anterior</span>;
+  if (previous <= 0) return <span className="text-xs text-[#4D737C]">Sin comparación anterior</span>;
   const change = (current - previous) / previous * 100;
   const Up = change >= 0 ? ArrowUpRight : ArrowDownRight;
   return <span className={`inline-flex items-center gap-1 text-xs font-semibold ${change >= 0 ? "text-[#0F3D47]" : "text-[#ad5b51]"}`}><Up size={14}/>{change > 0 ? "+" : ""}{change.toFixed(1)}% vs. período anterior</span>;
@@ -114,8 +114,8 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric title="Ingresos completados" value={formatDop(revenue)} note="Importe de citas completadas" icon={<CircleDollarSign size={18}/>} trend={<Trend current={revenue} previous={previousRevenue}/>}/>
       <Metric title="Citas recibidas" value={count(current.length)} note={`${count(previous.length)} en período anterior`} icon={<CalendarDays size={18}/>} trend={<Trend current={current.length} previous={previous.length}/>}/>
-      <Metric title="Tasa de finalización" value={`${completionRate.toFixed(1)}%`} note={`${count(completed.length)} citas completadas`} icon={<CheckCircle2 size={18}/>} trend={previousRate ? <span className={`text-xs font-semibold ${completionRate >= previousRate ? "text-[#0F3D47]" : "text-[#ad5b51]"}`}>{completionRate >= previousRate ? "+" : ""}{(completionRate - previousRate).toFixed(1)} puntos vs. período anterior</span> : <span className="text-xs text-[#7F9EA5]">Sin comparación anterior</span>}/>
-      <Metric title="Canceladas y ausencias" value={count(cancelled + noShows)} note={`${cancelled} canceladas · ${noShows} no asistieron`} icon={<XCircle size={18}/>} trend={<span className="text-xs text-[#7F9EA5]">Seguimiento de agenda</span>}/>
+      <Metric title="Tasa de finalización" value={`${completionRate.toFixed(1)}%`} note={`${count(completed.length)} citas completadas`} icon={<CheckCircle2 size={18}/>} trend={previousRate ? <span className={`text-xs font-semibold ${completionRate >= previousRate ? "text-[#0F3D47]" : "text-[#ad5b51]"}`}>{completionRate >= previousRate ? "+" : ""}{(completionRate - previousRate).toFixed(1)} puntos vs. período anterior</span> : <span className="text-xs text-[#4D737C]">Sin comparación anterior</span>}/>
+      <Metric title="Canceladas y ausencias" value={count(cancelled + noShows)} note={`${cancelled} canceladas · ${noShows} no asistieron`} icon={<XCircle size={18}/>} trend={<span className="text-xs text-[#4D737C]">Seguimiento de agenda</span>}/>
     </div>
 
     <Card className="rounded-2xl p-5 sm:p-6">
@@ -125,7 +125,7 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
 
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="rounded-2xl p-5 sm:p-6"><h2 className="font-semibold text-[#0F3D47]">Servicios más solicitados</h2><p className="mt-1 text-xs text-[#3D6770]">Basado en las reservas recibidas.</p>{services.length ? <div className="mt-5 grid gap-4">{services.map(([name, value]) => <div key={name}><div className="mb-1.5 flex justify-between gap-3 text-sm"><span className="truncate font-medium">{name}</span><span className="text-[#3D6770]">{count(value)}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#F5F8FA]"><div className="h-full rounded-full bg-[#3D6770]" style={{ width: `${value / maxService * 100}%` }}/></div></div>)}</div> : <Empty message="Aún no hay reservas suficientes para comparar servicios."/>}</Card>
-      <Card className="rounded-2xl p-5 sm:p-6"><h2 className="font-semibold text-[#0F3D47]">Estado de las citas</h2><p className="mt-1 text-xs text-[#3D6770]">Distribución de la actividad del período</p>{current.length ? <div className="mt-5 grid gap-4">{statuses.map((s) => <div key={s.label}><div className="mb-1 flex justify-between text-sm"><span>{s.label}</span><strong>{count(s.value)} <span className="font-normal text-[#7F9EA5]">({Math.round(s.value / current.length * 100)}%)</span></strong></div><div className="h-2 overflow-hidden rounded-full bg-[#F5F8FA]"><div className="h-full rounded-full" style={{ width: `${s.value / current.length * 100}%`, backgroundColor: s.color }}/></div></div>)}</div> : <Empty message="Todavía no hay citas registradas en este período."/>}</Card>
+      <Card className="rounded-2xl p-5 sm:p-6"><h2 className="font-semibold text-[#0F3D47]">Estado de las citas</h2><p className="mt-1 text-xs text-[#3D6770]">Distribución de la actividad del período</p>{current.length ? <div className="mt-5 grid gap-4">{statuses.map((s) => <div key={s.label}><div className="mb-1 flex justify-between text-sm"><span>{s.label}</span><strong>{count(s.value)} <span className="font-normal text-[#4D737C]">({Math.round(s.value / current.length * 100)}%)</span></strong></div><div className="h-2 overflow-hidden rounded-full bg-[#F5F8FA]"><div className="h-full rounded-full" style={{ width: `${s.value / current.length * 100}%`, backgroundColor: s.color }}/></div></div>)}</div> : <Empty message="Todavía no hay citas registradas en este período."/>}</Card>
     </div>
 
     <Card className="overflow-hidden rounded-2xl">
@@ -144,8 +144,8 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
 }
 
 function Metric({ title, value, note, icon, trend }: { title: string; value: string; note: string; icon: React.ReactNode; trend: React.ReactNode }) {
-  return <Card className="rounded-2xl p-5"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-[#3D6770]">{title}</p><span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]">{icon}</span></div><p className="mt-4 text-2xl font-semibold tracking-tight text-[#0F3D47]">{value}</p><p className="mt-1 text-xs text-[#7F9EA5]">{note}</p><div className="mt-3 min-h-4">{trend}</div></Card>;
+  return <Card className="rounded-2xl p-5"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-[#3D6770]">{title}</p><span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]">{icon}</span></div><p className="mt-4 text-2xl font-semibold tracking-tight text-[#0F3D47]">{value}</p><p className="mt-1 text-xs text-[#4D737C]">{note}</p><div className="mt-3 min-h-4">{trend}</div></Card>;
 }
 function Empty({ message }: { message: string }) {
-  return <div className="py-10 text-center text-sm text-[#3D6770]"><Clock3 className="mx-auto mb-2 text-[#7F9EA5]" size={21}/>{message}</div>;
+  return <div className="py-10 text-center text-sm text-[#3D6770]"><Clock3 className="mx-auto mb-2 text-[#4D737C]" size={21}/>{message}</div>;
 }

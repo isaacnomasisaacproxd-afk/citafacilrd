@@ -47,7 +47,7 @@ export default function DmcaPage() {
           <p className="mt-3 text-base leading-7 text-[#3D6770]">
             En CitaFácilRD respetamos los derechos de propiedad intelectual. Los negocios publican en la plataforma contenido propio, como logotipos, fotos, descripciones y nombres de servicios. Si crees que algún contenido publicado en CitaFácilRD infringe tus derechos de autor, puedes avisarnos con el procedimiento de la Ley de Derechos de Autor del Milenio Digital de Estados Unidos (DMCA, 17 U.S.C. § 512).
           </p>
-          <p className="mt-2 text-xs text-[#7F9EA5]">Última actualización: 2 de diciembre de 2026.</p>
+          <p className="mt-2 text-xs text-[#4D737C]">Última actualización: 2 de diciembre de 2026.</p>
         </div>
 
         <section aria-labelledby="agente" className="rounded-2xl border border-[#D5E3E6] bg-white p-5">

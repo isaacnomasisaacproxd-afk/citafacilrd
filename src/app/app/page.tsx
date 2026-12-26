@@ -81,12 +81,12 @@ export default async function DashboardPage() {
       const customer = Array.isArray(appointment.customers) ? appointment.customers[0] : appointment.customers;
       const employee = Array.isArray(appointment.employees) ? appointment.employees[0] : appointment.employees;
       return <div key={appointment.id} className="grid gap-3 px-5 py-4 sm:grid-cols-[100px_1fr_auto] sm:items-center"><p className="text-sm font-semibold text-[#0F3D47]">{new Intl.DateTimeFormat("es-DO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(appointment.starts_at))}</p><div><p className="font-semibold text-[#0F3D47]">{customer?.name ?? "Cliente"} · {appointment.service_name}</p><p className="mt-1 text-xs text-[#3D6770]">{employee?.name ?? "Profesional"} · {formatDop(Number(appointment.service_price))}</p></div><AppointmentStatusBadge status={appointment.status}/></div>;
-    })}</div> : <div className="px-5 py-12 text-center"><CalendarDays className="mx-auto text-[#7F9EA5]" size={25}/><p className="mt-3 font-medium text-[#0F3D47]">No hay citas próximas para hoy</p><p className="mt-1 text-sm text-[#3D6770]">Comparte tu enlace para que tus clientes reserven en línea.</p><Link href={`/${business.slug}`} className="mt-4 inline-flex text-sm font-semibold text-[#0F3D47]">Ver mi página pública</Link></div>}
+    })}</div> : <div className="px-5 py-12 text-center"><CalendarDays className="mx-auto text-[#4D737C]" size={25}/><p className="mt-3 font-medium text-[#0F3D47]">No hay citas próximas para hoy</p><p className="mt-1 text-sm text-[#3D6770]">Comparte tu enlace para que tus clientes reserven en línea.</p><Link href={`/${business.slug}`} className="mt-4 inline-flex text-sm font-semibold text-[#0F3D47]">Ver mi página pública</Link></div>}
     </Card>
-    {todayAppointments.length > 0 && <p className="text-xs text-[#7F9EA5]">Última actualización · {formatBusinessTime(new Date().toISOString(), timezone)}</p>}
+    {todayAppointments.length > 0 && <p className="text-xs text-[#4D737C]">Última actualización · {formatBusinessTime(new Date().toISOString(), timezone)}</p>}
   </div>;
 }
 
 function SummaryCard({ title, value, detail, icon }: { title: string; value: string; detail: string; icon: React.ReactNode }) {
-  return <Card className="rounded-2xl p-5"><div className="flex items-start justify-between"><p className="text-sm font-medium text-[#3D6770]">{title}</p><span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]">{icon}</span></div><p className="mt-4 text-2xl font-semibold tracking-tight text-[#0F3D47]">{value}</p><p className="mt-1 text-xs text-[#7F9EA5]">{detail}</p></Card>;
+  return <Card className="rounded-2xl p-5"><div className="flex items-start justify-between"><p className="text-sm font-medium text-[#3D6770]">{title}</p><span className="grid size-9 place-items-center rounded-xl bg-[#F5F8FA] text-[#0F3D47]">{icon}</span></div><p className="mt-4 text-2xl font-semibold tracking-tight text-[#0F3D47]">{value}</p><p className="mt-1 text-xs text-[#4D737C]">{detail}</p></Card>;
 }

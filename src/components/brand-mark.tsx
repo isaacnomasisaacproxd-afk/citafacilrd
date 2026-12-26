@@ -10,7 +10,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       citaf
       <span className="relative after:absolute after:-top-[0.08em] after:left-[0.24em] after:h-[0.34em] after:w-[0.16em] after:rotate-[42deg] after:rounded-full after:bg-[#F59E7B] after:content-['']">a</span>
       cil
-      <small className="ml-[5px] text-[11px] tracking-[0.08em] text-[#c9653f]">RD</small>
+      <small className="ml-[5px] text-[11px] tracking-[0.08em] text-[#A84F2C]">RD</small>
     </Link>
   );
 }

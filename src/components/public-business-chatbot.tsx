@@ -67,10 +67,10 @@ export function PublicBusinessChatbot({ businessSlug, businessName }: { business
           </div>
           <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[#D5E3E6] bg-white p-3">
             <label className="sr-only" htmlFor={`chat-input-${businessSlug}`}>Escribe tu pregunta</label>
-            <input id={`chat-input-${businessSlug}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1200} placeholder="¿En qué te puedo ayudar?" disabled={loading} className="min-w-0 flex-1 rounded-full border border-[#D5E3E6] bg-[#F5F8FA] px-4 py-3 text-sm text-[#0F3D47] outline-none placeholder:text-[#7F9EA5] focus:border-[#7F9EA5] disabled:opacity-60" />
+            <input id={`chat-input-${businessSlug}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1200} placeholder="¿En qué te puedo ayudar?" disabled={loading} className="min-w-0 flex-1 rounded-full border border-[#D5E3E6] bg-[#F5F8FA] px-4 py-3 text-sm text-[#0F3D47] outline-none placeholder:text-[#4D737C] focus:border-[#7F9EA5] disabled:opacity-60" />
             <button type="submit" disabled={!draft.trim() || loading} aria-label="Enviar mensaje" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#0F3D47] text-white transition hover:bg-[#0F3D47] disabled:cursor-not-allowed disabled:opacity-40"><Send size={17} /></button>
           </form>
-          <p className="border-t border-[#F5F8FA] px-4 py-2 text-center text-[10px] text-[#7F9EA5]">Tus mensajes se procesan con OpenAI. La reserva se completa en la página de citas.</p>
+          <p className="border-t border-[#F5F8FA] px-4 py-2 text-center text-[10px] text-[#4D737C]">Tus mensajes se procesan con OpenAI. La reserva se completa en la página de citas.</p>
         </section>
       )}
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? "Cerrar asistente" : "Abrir asistente de reservas"} className="ml-auto flex items-center gap-2 rounded-full bg-[#0F3D47] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#0F3D47]/20 transition hover:-translate-y-0.5 hover:bg-[#0F3D47]">

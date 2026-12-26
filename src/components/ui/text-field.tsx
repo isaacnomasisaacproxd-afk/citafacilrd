@@ -19,7 +19,7 @@ export function TextField({ id, label, hint, error, className = "", ...props }: 
         id={fieldId}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`min-h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-[#0F3D47] outline-none transition placeholder:text-[#7F9EA5] focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70 ${error ? "border-[#cc7064]" : "border-[#D5E3E6]"} ${className}`}
+        className={`min-h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-[#0F3D47] outline-none transition placeholder:text-[#4D737C] focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70 ${error ? "border-[#cc7064]" : "border-[#D5E3E6]"} ${className}`}
         {...props}
       />
       {hint && !error && <p id={hintId} className="text-xs leading-5 text-[#3D6770]">{hint}</p>}

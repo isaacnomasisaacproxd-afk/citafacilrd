@@ -11,7 +11,7 @@ export function EmployeeHoursForm({ businessId, employeeId, employeeName, segmen
   const [state, action, pending] = useActionState(replaceEmployeeHoursAction.bind(null, businessId, employeeId), { status: "idle" as const, message: "" });
   const byDay = new Map(segments.map((segment) => [segment.weekday, segment]));
   return <form action={action} className="grid gap-3 rounded-2xl border border-[#D5E3E6] bg-white p-5">
-    <div><h2 className="font-semibold text-[#0F3D47]">{employeeName}</h2><p className="mt-1 text-xs text-[#7F9EA5]">Marca los días laborables y define sus horas.</p></div>
+    <div><h2 className="font-semibold text-[#0F3D47]">{employeeName}</h2><p className="mt-1 text-xs text-[#4D737C]">Marca los días laborables y define sus horas.</p></div>
     <div className="grid gap-2">{week.map((day, weekday) => {
       const segment = byDay.get(weekday);
       return <div key={weekday} className="grid grid-cols-[1fr_1fr_1fr] items-center gap-2 rounded-xl bg-[#F5F8FA] p-2 sm:grid-cols-[120px_1fr_1fr]"><label className="flex items-center gap-2 text-xs font-medium text-[#3D6770]"><input type="checkbox" name="weekday" value={weekday} defaultChecked={Boolean(segment)} className="accent-[#0F3D47]"/>{day}</label><input aria-label={`${day}, apertura`} name={`start-${weekday}`} type="time" defaultValue={segment?.start_time?.slice(0,5) ?? "09:00"} className="min-h-9 min-w-0 rounded-lg border border-[#D5E3E6] bg-white px-2 text-xs"/><input aria-label={`${day}, cierre`} name={`end-${weekday}`} type="time" defaultValue={segment?.end_time?.slice(0,5) ?? "17:00"} className="min-h-9 min-w-0 rounded-lg border border-[#D5E3E6] bg-white px-2 text-xs"/></div>;
