@@ -19,10 +19,12 @@ function currentDateFor(timezone: string) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-export function BookingForm({ businessSlug, timezone, services, employees }: { businessSlug: string; timezone: string; services: Service[]; employees: Employee[] }) {
+export function BookingForm({ businessSlug, timezone, services, employees, initialServiceId }: { businessSlug: string; timezone: string; services: Service[]; employees: Employee[]; initialServiceId?: string }) {
   const router = useRouter();
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
-  const [employeeId, setEmployeeId] = useState(employees[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState(initialServiceId ?? services[0]?.id ?? "");
+  const [chosenEmployee, setEmployeeId] = useState(employees[0]?.id ?? "");
+  // Al cambiar de servicio llega otra lista: si el elegido ya no está, se usa el primero.
+  const employeeId = employees.some((item) => item.id === chosenEmployee) ? chosenEmployee : (employees[0]?.id ?? "");
   const [date, setDate] = useState(() => currentDateFor(timezone));
   const [slots, setSlots] = useState<string[]>([]);
   const [selectedSlot, setSelectedSlot] = useState("");
@@ -99,7 +101,7 @@ export function BookingForm({ businessSlug, timezone, services, employees }: { b
     </div>
     <div className="grid gap-3">
       <label className="grid gap-2 text-sm font-semibold text-[#0F3D47]">Servicio
-        <select value={serviceId} onChange={(event) => { setSelectedSlot(""); setIdempotencyKey(crypto.randomUUID()); setServiceId(event.target.value); }} required className="min-h-12 rounded-xl border border-[#D5E3E6] bg-white px-3.5 text-sm outline-none focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70">{services.map((item) => <option key={item.id} value={item.id}>{item.name} · {formatDop(item.price)}</option>)}</select>
+        <select value={serviceId} onChange={(event) => { setSelectedSlot(""); setIdempotencyKey(crypto.randomUUID()); setServiceId(event.target.value); setSlots([]); router.replace(`?service=${event.target.value}`, { scroll: false }); }} required className="min-h-12 rounded-xl border border-[#D5E3E6] bg-white px-3.5 text-sm outline-none focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70">{services.map((item) => <option key={item.id} value={item.id}>{item.name} · {formatDop(item.price)}</option>)}</select>
       </label>
       {service && <div className="flex items-center gap-3 rounded-xl bg-[#F5F8FA] p-3 text-sm text-[#3D6770]"><Clock3 size={16} /><span>{service.duration_minutes} minutos</span>{service.description && <span className="hidden sm:inline">· {service.description}</span>}</div>}
       <label className="grid gap-2 text-sm font-semibold text-[#0F3D47]">Profesional

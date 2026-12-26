@@ -8,6 +8,7 @@ import { PublicBusinessChatbot } from "@/components/public-business-chatbot";
 import { QuickAssistant } from "@/components/quick-assistant";
 import { BrandMark } from "@/components/brand-mark";
 import { ShareLink } from "@/components/share-link";
+import { FavoriteButton } from "@/features/favorites/button";
 import { getMedia } from "@/features/media/data";
 import { average, getReviews, stars } from "@/features/reviews/data";
 import { getPageSettings } from "@/features/page-settings/data";
@@ -41,6 +42,8 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
   const cover = media.find((item) => item.kind === "cover")?.url;
   const gallery = media.filter((item) => item.kind === "gallery");
   const reviews = (await getReviews([business.id])) ?? [];
+  const { data: session } = await supabase.auth.getUser();
+  const favorites: unknown = session.user?.user_metadata?.favorites;
   const light = settings?.cover_style === "claro";
   const accent = settings?.accent ?? "#F59E7B";
   // Texto legible sobre cualquier color elegido.
@@ -77,6 +80,7 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
       {business.maps_url?.startsWith("https://") && <a className={pill} href={business.maps_url} target="_blank" rel="noreferrer">Cómo llegar</a>}
       {settings?.instagram && <a className={pill} href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noreferrer">Instagram</a>}
       <ShareLink path={`/${business.slug}`} name={business.name} />
+      {session.user ? <FavoriteButton slug={business.slug} initial={Array.isArray(favorites) && favorites.includes(business.slug)} /> : <Link href="/login" className={pill}>Entra para guardar</Link>}
     </div>
     {gallery.length > 0 && <section aria-label="Galería" className="mx-auto max-w-6xl px-5 pt-8"><div className="flex snap-x gap-3 overflow-x-auto pb-3">{gallery.map((item, i) => <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className="shrink-0 snap-start"><img src={item.url} alt={`Foto ${i + 1} de ${business.name}`} loading="lazy" className="h-48 w-64 rounded-2xl object-cover transition hover:scale-[1.03]" /></a>)}</div></section>}
     <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Servicios</p><h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F3D47]">Encuentra lo que necesitas</h2></div><p className="text-sm text-[#3D6770]">Precios en pesos dominicanos</p></div>{hasServices ? <div className="mt-7 grid gap-4 md:grid-cols-2">{services!.map((service) => <Card key={service.id} className="rounded-2xl p-5"><div className="flex items-start justify-between gap-4"><div><h3 className="font-semibold text-[#0F3D47]">{service.name}</h3><p className="mt-1 text-sm text-[#3D6770]">{service.duration_minutes} minutos</p>{service.description && <p className="mt-3 text-sm leading-6 text-[#3D6770]">{service.description}</p>}</div><Sparkles size={19} className="shrink-0 text-[#3D6770]" /></div><div className="mt-5 flex items-center justify-between border-t border-[#F5F8FA] pt-4"><span className="text-lg font-semibold text-[#0F3D47]">{formatDop(service.price)}</span><Link href={`/${business.slug}/reservar?service=${service.id}`} className="text-sm font-semibold text-[#0F3D47] hover:underline">Elegir servicio</Link></div></Card>)}</div> : <Card className="mt-7 rounded-2xl p-6 text-sm text-[#3D6770]">Este negocio está preparando su catálogo de servicios. Vuelve pronto.</Card>}</section>

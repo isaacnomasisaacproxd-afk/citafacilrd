@@ -24,7 +24,7 @@ const STATUS: Record<string, string> = {
   expired: "Vencida",
 };
 
-type Row = { id: string; business_id: string; service_name: string; starts_at: string; status: string; access_token: string };
+type Row = { id: string; business_id: string; service_name: string; starts_at: string; status: string; access_token: string; service_id: string | null };
 type BusinessInfo = { name: string; slug: string; timezone: string };
 
 function escapeLike(value: string): string {
@@ -57,7 +57,7 @@ export default async function AccountPage() {
     if (customerIds.size > 0) {
       const { data } = await admin
         .from("appointments")
-        .select("id,business_id,service_name,starts_at,status,access_token")
+        .select("id,business_id,service_id,service_name,starts_at,status,access_token")
         .in("customer_id", Array.from(customerIds))
         .order("starts_at", { ascending: false })
         .limit(60);
@@ -71,6 +71,9 @@ export default async function AccountPage() {
   } catch {
     rows = [];
   }
+
+  const slugs: string[] = Array.isArray(user.user_metadata?.favorites) ? user.user_metadata.favorites.filter((item: unknown) => typeof item === "string").slice(0, 20) : [];
+  const { data: favorites } = slugs.length ? await supabase.from("businesses").select("name,slug,category").in("slug", slugs).eq("status", "active").order("name") : { data: [] };
 
   const now = getCurrentTimeMs();
   const active = (row: Row) => row.status === "pending_payment" || row.status === "confirmed";
@@ -88,7 +91,10 @@ export default async function AccountPage() {
           <p className="mt-0.5 text-sm text-[#3D6770]">{when}</p>
           <p className="mt-0.5 text-xs font-semibold text-[#3D6770]">{STATUS[row.status] ?? row.status}</p>
         </div>
-        <ButtonLink href={`/reserva/${row.access_token}`} variant="secondary">Ver o gestionar</ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          {info && !(active(row) && new Date(row.starts_at).getTime() >= now) && <ButtonLink href={`/${info.slug}/reservar${row.service_id ? `?service=${row.service_id}` : ""}`}>Reservar de nuevo</ButtonLink>}
+          <ButtonLink href={`/reserva/${row.access_token}`} variant="secondary">Ver o gestionar</ButtonLink>
+        </div>
       </div>
     );
   };
@@ -129,6 +135,13 @@ export default async function AccountPage() {
             <p className="px-5 py-8 text-center text-sm text-[#3D6770]">No tienes citas próximas. Busca un negocio para reservar.</p>
           )}
         </Card>
+
+        {favorites && favorites.length > 0 && (
+          <Card className="overflow-hidden">
+            <div className="border-b border-[#F5F8FA] px-5 py-4"><h2 className="font-semibold">Mis favoritos</h2></div>
+            <div className="divide-y divide-[#F5F8FA]">{favorites.map((item) => <div key={item.slug} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><p className="font-semibold"><Link href={`/${item.slug}`} className="hover:underline">{item.name}</Link>{item.category && <span className="font-normal text-[#3D6770]"> · {item.category}</span>}</p><ButtonLink href={`/${item.slug}`}>Reservar</ButtonLink></div>)}</div>
+          </Card>
+        )}
 
         {past.length > 0 && (
           <Card className="overflow-hidden">
