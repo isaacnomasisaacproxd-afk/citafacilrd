@@ -2,16 +2,16 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { HoldButton } from "@/features/booking/hold-button";
 import { cancelCustomerAppointmentAction, rescheduleCustomerAppointmentAction } from "@/lib/actions/customer-appointment";
 import { getPublicAvailableSlotsAction } from "@/lib/actions/public-booking";
 
 export function CustomerCancelControl({ token }: { token: string }) {
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
-  return <div className="grid gap-3"><Button type="button" variant="secondary" disabled={pending} onClick={() => {
-    if (!window.confirm("¿Deseas cancelar esta cita?")) return;
+  return <div className="grid gap-3"><HoldButton label={pending ? "Cancelando…" : "Mantén presionado para cancelar"} disabled={pending} onConfirm={() => {
     startTransition(async () => { const result = await cancelCustomerAppointmentAction(token); setMessage(result.message); if (result.ok) window.location.reload(); });
-  }}>{pending ? "Cancelando…" : "Cancelar cita"}</Button>{message && <p role="status" className="text-sm text-[#3D6770]">{message}</p>}</div>;
+  }} />{message && <p role="status" className="text-sm text-[#3D6770]">{message}</p>}</div>;
 }
 
 export function CustomerRescheduleControl({ token, businessSlug, serviceId, employeeId, timezone }: { token: string; businessSlug: string; serviceId: string; employeeId: string; timezone: string }) {

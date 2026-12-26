@@ -238,3 +238,15 @@ body:not(:has(.hm)) main article:hover { translate: 0 -5px; }
 @media (max-width: 760px) { .band::after { opacity: .25; } }
 .cover-aurora { background-image: linear-gradient(120deg, #06222a, #1d6673, #0F3D47, #06222a); background-size: 300% 300%; animation: aurora 12s ease infinite; }
 @keyframes aurora { 50% { background-position: 100% 50%; } }
+.skeleton { border-radius: 16px; background: linear-gradient(100deg, #d5e3e6 30%, #eef4f6 50%, #d5e3e6 70%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+main input:not([type="checkbox"], [type="color"]) { transition: border-color .25s, box-shadow .25s; }
+main input:focus-visible { box-shadow: 0 0 0 4px rgba(245,158,123,.35); }
+main input:user-valid:not([type="checkbox"], [type="color"], [type="search"]) { border-color: #3a8a96; }
+main input:user-invalid { border-color: #b42318; animation: shake .35s; }
+@keyframes shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+.empty-state { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.empty-state::before { content: ""; display: block; width: 54px; height: 54px; margin: 0 auto 16px; border: 6px solid #F59E7B; border-right-color: #d5e3e6; border-radius: 50%; animation: shimmer-spin 2.4s linear infinite; }
+@keyframes shimmer-spin { to { rotate: 360deg; } }
+.float-bar { animation: rise .6s .3s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .skeleton, .empty-state, .empty-state::before, .float-bar, main input:user-invalid { animation: none; } }

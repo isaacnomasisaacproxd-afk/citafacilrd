@@ -42,6 +42,14 @@ export function BookingForm({ businessSlug, timezone, services, employees }: { b
     return { value: day.toISOString().slice(0, 10), label };
   });
 
+  const [hasContact, setHasContact] = useState(false);
+  const checkContact = () => {
+    const form = formRef.current;
+    const value = (name: string) => (form?.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
+    setHasContact(Boolean(value("customerName") && value("customerPhone")));
+  };
+  const progress = [Boolean(serviceId), Boolean(selectedSlot), hasContact];
+
   // Rellena los datos solo si el cliente pidió recordarlos en este dispositivo.
   useEffect(() => {
     try {
@@ -81,10 +89,14 @@ export function BookingForm({ businessSlug, timezone, services, employees }: { b
     const result = await response.json().catch(() => ({})) as { token?: string; message?: string };
     setPendingBooking(false);
     if (!response.ok || !result.token) { setMessage(result.message ?? "No se pudo completar la reserva."); return; }
+    try { sessionStorage.setItem("citafacil-nueva", `/reserva/${result.token}`); } catch {}
     router.push(`/reserva/${result.token}`);
   }
 
-  return <form ref={formRef} onSubmit={submit} className="grid gap-6">
+  return <form ref={formRef} onSubmit={submit} onInput={checkContact} onFocus={checkContact} className="grid gap-6">
+    <div role="progressbar" aria-label="Avance de la reserva" aria-valuemin={0} aria-valuemax={3} aria-valuenow={progress.filter(Boolean).length} className="sticky top-2 z-20 grid grid-cols-3 gap-2 rounded-xl bg-white/90 p-2 text-center text-xs font-semibold text-[#0F3D47] shadow-sm backdrop-blur">
+      {["Servicio", "Horario", "Tus datos"].map((label, i) => <span key={label}><i className="mb-1 block h-1.5 overflow-hidden rounded-full bg-[#D5E3E6]"><i className="block h-full origin-left bg-[#F59E7B] transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${progress[i] ? 1 : 0})` }} /></i>{label}</span>)}
+    </div>
     <div className="grid gap-3">
       <label className="grid gap-2 text-sm font-semibold text-[#0F3D47]">Servicio
         <select value={serviceId} onChange={(event) => { setSelectedSlot(""); setIdempotencyKey(crypto.randomUUID()); setServiceId(event.target.value); }} required className="min-h-12 rounded-xl border border-[#D5E3E6] bg-white px-3.5 text-sm outline-none focus:border-[#3D6770] focus:ring-4 focus:ring-[#D5E3E6]/70">{services.map((item) => <option key={item.id} value={item.id}>{item.name} · {formatDop(item.price)}</option>)}</select>

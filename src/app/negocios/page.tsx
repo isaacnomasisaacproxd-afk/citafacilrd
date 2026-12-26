@@ -93,7 +93,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-8 sm:px-8" aria-live="polite">
         <p className="mb-4 text-sm text-[#3D6770]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
         {list.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#D5E3E6] bg-white/60 px-6 py-12 text-center">
+          <div className="empty-state rounded-3xl border border-dashed border-[#D5E3E6] bg-white/60 px-6 py-12 text-center">
             <p className="font-semibold">No encontramos negocios con esa búsqueda.</p>
             <p className="mt-1.5 text-sm text-[#3D6770]">Prueba con otra palabra o quita los filtros.</p>
             <ButtonLink href="/negocios" variant="secondary" className="mt-5">Ver todos los negocios</ButtonLink>

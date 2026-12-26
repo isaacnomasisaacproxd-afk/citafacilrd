@@ -58,7 +58,7 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
   }).replace(/</g, "\\u003c");
   const pill = "rounded-full border border-current px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5";
 
-  return <main className="min-h-screen bg-[#F5F8FA]">
+  return <main className="pb-24 sm:pb-0 min-h-screen bg-[#F5F8FA]">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
     <header className="border-b border-[#D5E3E6] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><BrandMark compact /><span className="rounded-full bg-[#F5F8FA] px-3 py-1.5 text-xs font-medium text-[#3D6770]">Reserva directa</span></div></header>
     {settings?.announcement && <p className="px-5 py-3 text-center text-sm font-semibold" style={{ background: accent, color: accentText }}>{settings.announcement}</p>}
@@ -71,6 +71,10 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
     </div>
     <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="section-eyebrow">Servicios</p><h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F3D47]">Encuentra lo que necesitas</h2></div><p className="text-sm text-[#3D6770]">Precios en pesos dominicanos</p></div>{hasServices ? <div className="mt-7 grid gap-4 md:grid-cols-2">{services!.map((service) => <Card key={service.id} className="rounded-2xl p-5"><div className="flex items-start justify-between gap-4"><div><h3 className="font-semibold text-[#0F3D47]">{service.name}</h3><p className="mt-1 text-sm text-[#3D6770]">{service.duration_minutes} minutos</p>{service.description && <p className="mt-3 text-sm leading-6 text-[#3D6770]">{service.description}</p>}</div><Sparkles size={19} className="shrink-0 text-[#3D6770]" /></div><div className="mt-5 flex items-center justify-between border-t border-[#F5F8FA] pt-4"><span className="text-lg font-semibold text-[#0F3D47]">{formatDop(service.price)}</span><Link href={`/${business.slug}/reservar?service=${service.id}`} className="text-sm font-semibold text-[#0F3D47] hover:underline">Elegir servicio</Link></div></Card>)}</div> : <Card className="mt-7 rounded-2xl p-6 text-sm text-[#3D6770]">Este negocio está preparando su catálogo de servicios. Vuelve pronto.</Card>}</section>
     <footer className="border-t border-[#D5E3E6] bg-white px-5 py-6 text-center text-xs text-[#4D737C]">Reservas en línea con CitaFácilRD · {business.timezone.replaceAll("_", " ")}</footer>
-    {aiEnabled ? <PublicBusinessChatbot businessSlug={business.slug} businessName={business.name} /> : <QuickAssistant title={`Asistente de ${business.name}`} answers={answers} />}
+    {aiEnabled ? <PublicBusinessChatbot businessSlug={business.slug} businessName={business.name} /> : <QuickAssistant className="bottom-4" title={`Asistente de ${business.name}`} answers={answers} />}
+    {hasServices && <nav aria-label="Acciones rápidas" className="float-bar fixed bottom-4 left-4 right-24 z-30 flex gap-2 rounded-full border border-[#D5E3E6] bg-white/90 p-1.5 shadow-xl backdrop-blur sm:hidden">
+      <Link href={`/${business.slug}/reservar`} className="flex-1 rounded-full px-4 py-2.5 text-center text-sm font-semibold" style={{ background: accent, color: accentText }}>{settings?.button_label ?? "Reservar"}</Link>
+      {whatsapp.length >= 10 && <a href={`https://wa.me/${whatsapp.length === 10 ? "1" : ""}${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-full border border-[#0F3D47] px-4 py-2.5 text-sm font-semibold text-[#0F3D47]">WhatsApp</a>}
+    </nav>}
   </main>;
 }
