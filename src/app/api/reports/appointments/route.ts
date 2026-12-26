@@ -59,7 +59,7 @@ export async function GET(request: Request) {
         new Intl.DateTimeFormat("es-DO", { timeZone: business.timezone, dateStyle: "short", timeStyle: "medium" }).format(new Date(item.starts_at)),
         item.service_name,
         Number(item.service_price ?? 0).toFixed(2),
-        item.status,
+        ({ pending_payment: "Pendiente de pago", confirmed: "Confirmada", completed: "Completada", cancelled: "Cancelada", no_show: "No asistió" } as Record<string, string>)[item.status] ?? item.status,
       ]),
     ];
     const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
