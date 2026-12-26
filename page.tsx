@@ -1,220 +1,99 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
-import { HomeEffects } from "@/components/home/home-effects";
-import { QuickAssistant } from "@/components/quick-assistant";
+import { ButtonLink } from "@/components/ui/button";
+import { formatUsd, planHighlights, sortPlans, toPlan } from "@/lib/billing/plans";
 import { createClient } from "@/lib/supabase/server";
-import "@/components/home/home.css";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  title: "Para negocios",
+  description: "Recibe reservas en línea en tu salón, barbería o spa en República Dominicana. Empieza gratis con tu propia página de reservas.",
+  alternates: { canonical: "/para-negocios" },
 };
 
 export const dynamic = "force-dynamic";
 
-const benefits = [
-  { who: "n", title: "Comparte tu enlace", text: "Tu página muestra servicios, profesionales y horarios disponibles.", color: "#3a8a96", card: "Tu enlace", rows: [["Corte clásico", "45 min"], ["Color y secado", "90 min"], ["Compartir enlace", "↗"]] },
-  { who: "c", title: "Reserva desde el celular", text: "Tus clientes eligen el servicio y la hora que les conviene.", color: "#F59E7B", card: "Elige tu hora", rows: [["9:00", "Ocupada"], ["10:00", "Ocupada"], ["12:00", "Disponible"]] },
-  { who: "n", title: "Organiza tu día", text: "Consulta la agenda, confirma pagos y mantén tus horarios al día.", color: "#8fb9c1", card: "Agenda de muestra", rows: [["María, 9:00", "Confirmada"], ["Ana, 10:00", "Anticipo"], ["12:00", "Libre"]] },
-  { who: "n", title: "Coordina tu equipo", text: "Asigna servicios y horarios a cada profesional.", color: "#c9775a", card: "Tu equipo", rows: [["Luis", "Corte"], ["Carla", "Color"], ["Asignar horario", "+"]] },
+const views = [
+  { title: "Tu agenda", text: "Confirma, completa o marca quién no asistió, y envía recordatorios por WhatsApp.", rows: [["9:00 · Corte", "Confirmada"], ["10:00 · Color", "Pendiente de pago"], ["12:00", "Libre"]] },
+  { title: "Tu página pública", text: "Logo, fotos, servicios, precios y reseñas en un enlace para compartir.", rows: [["Corte clásico", "RD$500"], ["Color y secado", "RD$900"], ["Reservar ahora", "→"]] },
+  { title: "Tus cobros", text: "Registra anticipos y pagos, y revisa los comprobantes que envían tus clientes.", rows: [["Cobrado este mes", "RD$12,400"], ["Por verificar", "RD$600"], ["Transferencia", "Verificado"]] },
 ];
 
-async function getBusinesses() {
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("businesses")
-      .select("id,name,slug,category,address")
-      .eq("status", "active")
-      .order("name")
-      .limit(3);
-    return data ?? [];
-  } catch {
-    return [];
-  }
-}
+const questions = [
+  ["¿Necesito saber de tecnología?", "No. Añades tus servicios, tu equipo y tus horarios, y compartes tu enlace. El panel te guía con un tutorial."],
+  ["¿Mis clientes tienen que crear una cuenta?", "No. Pueden reservar con su nombre y teléfono, y reciben un enlace privado para ver o cancelar la cita."],
+  ["¿Puedo pedir anticipo?", "Sí. Puedes solicitar un depósito y revisar el comprobante antes de confirmar."],
+  ["¿Cómo se paga el plan?", "Con PayPal, en dólares. No hay cobros automáticos: tú decides cuándo renovar. El corte es el día 29 y, si no renuevas, vuelves al plan Gratis."],
+  ["¿Cómo consigo clientes?", "Tu negocio aparece en el directorio y tienes un enlace propio para Instagram y WhatsApp. No garantizamos una cantidad de reservas."],
+];
 
-const vars = (values: Record<string, string>) => values as React.CSSProperties;
-const words = "Salones · Barberías · Spas · Uñas · Estética · ".repeat(6);
+const card = "rounded-3xl border border-[#D5E3E6] bg-white p-6";
 
-async function Businesses() {
-  const businesses = await getBusinesses();
+export default async function ForBusinessPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("subscription_plans").select("id,code,name,price_dop,price_usd,max_employees,max_appointments_month,features").eq("active", true);
+  const plans = sortPlans((data ?? []).map(toPlan));
+  // El botón de contacto solo aparece si configuraste tu número en Vercel.
+  const phone = (process.env.NEXT_PUBLIC_CONTACT_WHATSAPP ?? "").replace(/\D/g, "");
+  const contact = phone.length >= 10 ? `https://wa.me/${phone.length === 10 ? "1" : ""}${phone}?text=${encodeURIComponent("Hola, quiero información de CitaFácilRD para mi negocio.")}` : null;
+  const whatsapp = contact && <a href={contact} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-current px-5 text-sm font-semibold">Escríbenos por WhatsApp</a>;
+
   return (
-    <>
-            {businesses.map((business) => (
-              <Link key={business.id} className="biz" href={`/${business.slug}`}>
-                <b>{business.name}</b>
-                {[business.category, business.address].filter(Boolean).join(", ")}
-                <br />
-                <em>Ver servicios y reservar</em>
-              </Link>
-            ))}
-            {businesses.length === 0 && <Link className="biz" href="/negocios"><b>Directorio de negocios</b><em>Ver quién recibe reservas</em></Link>}
-    </>
-  );
-}
-
-export default function Home() {
-  return (
-    <>
-    <div className="hm">
-      <div className="bar" id="bar" aria-hidden="true" />
-      <header className="top">
-        <BrandMark />
-        <nav aria-label="Navegación principal">
-          <a href="#como">Funciones</a>
-          <Link href="/planes">Planes</Link>
-          <Link href="/negocios">Negocios</Link>
-        </nav>
-        <Link className="go" href="/login">Iniciar sesión</Link>
-      </header>
-
-      <main>
-        <section className="hx">
-          <canvas id="gl" aria-hidden="true" />
-          <div className="orb" aria-hidden="true">
-            <i style={vars({ "--n": "0", "--c": "#17606f", "--d": "14s" })} />
-            <i style={vars({ "--n": "40px", "--c": "#F59E7B", "--d": "9s" })} />
-            <i style={vars({ "--n": "85px", "--c": "#F5F8FA", "--d": "6s" })} />
-          </div>
-          <div>
-            <h1><span>Tu agenda llena.</span><span>Tu día en calma.</span></h1>
-            <p>Organiza tus citas, comparte tus horarios y deja que tus clientes reserven en línea desde el celular.</p>
-            <form className="find" action="/negocios" method="get" role="search">
-              <input name="q" type="search" maxLength={60} aria-label="Buscar negocio" placeholder="Nombre, servicio o dirección" />
-              <button className="btn" type="submit">Buscar negocio</button>
-            </form>
-            <p style={{ margin: "18px 0 0", fontSize: 15 }}>
-              ¿Tienes un negocio? <Link href="/registro" style={{ color: "#F59E7B" }}>Crea tu página de reservas</Link>
-            </p>
-          </div>
+    <main className="min-h-screen bg-[#F5F8FA] text-[#0F3D47]">
+      <div className="band">
+        <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-3 px-5 py-5">
+          <BrandMark />
+          <Link href="/login" className="text-sm font-semibold">Iniciar sesión</Link>
+        </header>
+        <section className="mx-auto w-full max-w-[1100px] px-5 pb-8 pt-8">
+          <h1 className="max-w-2xl">Menos mensajes, más tiempo para atender.</h1>
+          <p className="mt-5 max-w-xl text-base leading-7">Tus clientes ven los horarios libres y reservan solos, a cualquier hora.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><ButtonLink href="/registro">Crear mi negocio gratis</ButtonLink>{whatsapp}</div>
         </section>
+      </div>
 
-        <section className="time">
-          <div>
-            <h2>Cada cita,<br />a su hora.</h2>
-            <output id="now" aria-live="off" />
-            <p>Hora de Santo Domingo</p>
-          </div>
-          <div className="clk" id="clk" role="img" aria-label="Reloj con la hora de Santo Domingo">
-            {Array.from({ length: 10 }, (_, i) => <i key={i} className="rim" style={vars({ "--z": `${-(i + 1) * 3}px` })} />)}
-            <i className="face" />
-            <i className="ticks" />
-            <i className="hand" id="hh" style={vars({ "--w": "10px", "--l": "25%", "--c": "#0F3D47", "--z": "20px" })} />
-            <i className="hand" id="mm" style={vars({ "--w": "6px", "--l": "36%", "--c": "#17606f", "--z": "32px" })} />
-            <i className="hand" id="ss" style={vars({ "--w": "3px", "--l": "40%", "--c": "#F59E7B", "--z": "44px" })} />
-            <i className="pin" />
-            <i className="glass" />
-          </div>
-        </section>
+      <section className="mx-auto max-w-[1100px] px-5 py-12">
+        <h2 className="text-4xl">Lo que manejas desde tu panel</h2>
+        <p className="mt-2 text-sm text-[#3D6770]">Vistas de ejemplo con datos ficticios.</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {views.map((view) => (
+            <article key={view.title} className={card}>
+              <h3 className="text-lg font-semibold">{view.title}</h3>
+              <p className="mt-2 min-h-16 text-sm text-[#3D6770]">{view.text}</p>
+              <div aria-hidden="true" className="mt-4 grid gap-2">{view.rows.map(([left, right]) => <p key={left} className="flex justify-between gap-3 rounded-xl bg-[#F5F8FA] px-3 py-3 text-sm"><span>{left}</span><b>{right}</b></p>)}</div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-        <section className="facts">
-          <h2 style={{ fontSize: 34, lineHeight: 1.05 }}>Hecho para negocios de aquí</h2>
-          <div><b>En línea</b>Reservas desde el celular</div>
-          <div><b>DOP</b>Precios en pesos dominicanos</div>
-          <div><b>Hora local</b>Horarios según tu negocio</div>
-        </section>
-
-        <section className="sheet">
-          <div>
-            <h2>Encuentra dónde reservar tu próxima cita</h2>
-            <p style={{ marginTop: 18 }}><Link href="/negocios" style={{ color: "#F59E7B" }}>Buscar negocios</Link></p>
-          </div>
-          <div style={{ display: "grid", gap: 10 }}>
-            <Suspense fallback={<div className="biz" aria-hidden="true">Cargando negocios…</div>}>
-              <Businesses />
-            </Suspense>
-          </div>
-        </section>
-
-        <div className="mq" aria-hidden="true"><div>{words}</div></div>
-
-        <div className="why">
-          <nav className="f" id="como" aria-label="Filtrar funciones">
-            <button type="button" data-f="all" aria-pressed="true">Todo,</button>
-            <button type="button" data-f="c" aria-pressed="false">Para clientes,</button>
-            <button type="button" data-f="n" aria-pressed="false">Para tu negocio</button>
-          </nav>
-          <div className="bens">
-            {benefits.map((b, i) => (
-              <article key={b.title} className="tile hin" tabIndex={-1} data-i={i} data-f={b.who} style={{ viewTransitionName: `t${i}` }}>
-                <div className="pic" style={vars({ "--c": b.color, "--gx": i % 2 ? "30%" : "70%" })} aria-hidden="true">
-                  <div className="card">
-                    <b>{b.card}</b>
-                    {b.rows.map(([left, right]) => <span key={left}>{left}<em>{right}</em></span>)}
-                  </div>
-                </div>
-                <div className="row">
-                  <small>{b.who === "c" ? "Para clientes" : "Para tu negocio"}</small>
-                  <h3>{b.title}</h3>
-                  <p>{b.text}</p>
-                  <button type="button" className="cta">Ver más<i aria-hidden="true">↗</i></button>
-                </div>
+      {plans.length > 0 && (
+        <section className="mx-auto max-w-[1100px] px-5 py-8">
+          <h2 className="text-4xl">Qué incluye cada plan</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {plans.map((plan) => (
+              <article key={plan.id} className={card}>
+                <h3 className="text-lg font-semibold">{plan.name}</h3>
+                <p className="mt-2 text-3xl font-semibold">{plan.priceUsd && plan.priceUsd > 0 ? `${formatUsd(plan.priceUsd)} / mes` : "Gratis"}</p>
+                <ul className="mt-4 grid gap-2 text-sm">{planHighlights(plan).map((item) => <li key={item}>✓ {item}</li>)}</ul>
               </article>
             ))}
           </div>
+          <p className="mt-4"><Link href="/planes" className="text-sm font-semibold underline">Ver detalles de pago</Link></p>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-[800px] px-5 py-12">
+        <h2 className="text-4xl">Preguntas frecuentes</h2>
+        <div className="mt-6 grid gap-3">
+          {questions.map(([question, answer]) => (
+            <details key={question} className="rounded-2xl border border-[#D5E3E6] bg-white px-5">
+              <summary className="cursor-pointer py-4 font-semibold">{question}</summary>
+              <p className="pb-4 text-sm leading-6 text-[#3D6770]">{answer}</p>
+            </details>
+          ))}
         </div>
-
-        <section className="rv">
-          <h2 className="t">Pruébalo: reserva en segundos</h2>
-          <div className="demo">
-            <div className="panel">
-              Elige un servicio
-              <div className="opts" data-k="s">
-                <button type="button" aria-pressed="true">Corte clásico</button>
-                <button type="button" aria-pressed="false">Color y secado</button>
-              </div>
-              Elige una hora
-              <div className="opts" data-k="h">
-                <button type="button" aria-pressed="true">9:00</button>
-                <button type="button" aria-pressed="false">10:00</button>
-                <button type="button" aria-pressed="false">12:00</button>
-              </div>
-              <button type="button" className="btn" id="ok">Confirmar demo</button>
-            </div>
-            <div className="panel ticket" aria-live="polite">
-              <span id="ts">Corte clásico</span>
-              <strong id="th">9:00</strong>
-              <span id="te">Demostración: no se crea ninguna cita.</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="rv">
-          <h2 className="t">Así funciona</h2>
-          <ol className="steps">
-            <li><b>Comparte tu enlace</b>Publica tus servicios y horarios.</li>
-            <li><b>Recibe reservas</b>Tus clientes eligen desde cualquier dispositivo.</li>
-            <li><b>Organiza tu día</b>Consulta la agenda y confirma pagos.</li>
-          </ol>
-        </section>
-      </main>
-
-      <dialog id="dlg" aria-labelledby="dt">
-        <h2 id="dt">Función</h2>
-        <p id="dp" />
-        <Link className="btn" href="/registro">Crear mi negocio</Link>
-        <button type="button" id="x">Cerrar</button>
-      </dialog>
-      <div className="dock" id="dock">
-        <a href="#">Inicio</a>
-        <a href="#como">Funciones</a>
-        <Link href="/negocios">Explorar</Link>
-        <Link href="/planes">Precios</Link>
-        <Link href="/registro">Registrarme</Link>
-      </div>
-      <HomeEffects />
-    </div>
-      <QuickAssistant
-        title="Asistente de CitaFácilRD"
-        className="bottom-24"
-        answers={[
-          { question: "Quiero reservar", answer: "Busca el negocio, elige el servicio y la hora.", href: "/negocios", linkText: "Buscar negocios" },
-          { question: "Tengo un negocio", answer: "Crea tu cuenta, añade tus servicios y horarios y comparte tu enlace.", href: "/registro", linkText: "Registrarme" },
-          { question: "¿Cuánto cuesta?", answer: "Puedes empezar gratis y cambiar de plan cuando quieras.", href: "/planes", linkText: "Ver planes" },
-        ]}
-      />
-    </>
+        <div className="mt-10 flex flex-wrap justify-center gap-3"><ButtonLink href="/registro">Crear mi negocio gratis</ButtonLink>{whatsapp}</div>
+      </section>
+    </main>
   );
 }
