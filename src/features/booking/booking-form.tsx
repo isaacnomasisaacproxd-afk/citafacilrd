@@ -1,5 +1,6 @@
 "use client";
 
+import { recordStep } from "@/features/metrics/track";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CalendarDays, Check, Clock3, LoaderCircle, Sparkles } from "lucide-react";
@@ -92,6 +93,7 @@ export function BookingForm({ businessSlug, timezone, services, employees, initi
     setPendingBooking(false);
     if (!response.ok || !result.token) { setMessage(result.message ?? "No se pudo completar la reserva."); return; }
     try { sessionStorage.setItem("citafacil-nueva", `/reserva/${result.token}`); } catch {}
+    recordStep("booked", businessSlug);
     router.push(`/reserva/${result.token}`);
   }
 

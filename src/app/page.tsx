@@ -1,3 +1,4 @@
+import { TrackStep } from "@/features/metrics/track-step";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -205,6 +206,7 @@ export default function Home() {
         <Link href="/registro">Registrarme</Link>
       </div>
       <HomeEffects />
+      <TrackStep step="home" />
     </div>
       <QuickAssistant
         title="Asistente de CitaFácilRD"

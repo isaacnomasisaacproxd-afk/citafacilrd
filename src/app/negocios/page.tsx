@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { TrackStep } from "@/features/metrics/track-step";
 import { getLocations } from "@/features/location/data";
 import { average, getReviews } from "@/features/reviews/data";
 import { getMedia } from "@/features/media/data";
@@ -142,6 +143,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
         )}
       </section>
       <Tutorial audience="cliente" />
+      <TrackStep step="directory" />
     </main>
   );
 }

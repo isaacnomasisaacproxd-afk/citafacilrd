@@ -1,3 +1,4 @@
+import { FunnelCard } from "@/features/metrics/funnel-card";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, CircleDollarSign, Clock3, Download, XCircle } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -110,6 +111,8 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
       <div className="flex flex-wrap gap-2">{(premium ? [7, 30, 90] : [30]).map((value) => <Link key={value} href={`/app/estadisticas?period=${value}`} aria-current={days === value ? "true" : undefined} className={`rounded-full px-3 py-2 text-xs font-semibold transition ${days === value ? "bg-[#0F3D47] text-white" : "border border-[#D5E3E6] bg-white text-[#3D6770] hover:bg-[#F5F8FA]"}`}>{value} días</Link>)}</div>
     </div>
     {error && <div role="status" className="rounded-xl border border-[#f0dfc5] bg-[#fff9ef] px-4 py-3 text-sm text-[#805c2f]">No se pudieron cargar todos los datos. Actualiza la página para intentarlo de nuevo.</div>}
+
+    <FunnelCard businessId={business.id} from={start} days={days} />
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric title="Ingresos completados" value={formatDop(revenue)} note="Importe de citas completadas" icon={<CircleDollarSign size={18}/>} trend={<Trend current={revenue} previous={previousRevenue}/>}/>

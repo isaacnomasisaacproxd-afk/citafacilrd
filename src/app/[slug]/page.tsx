@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { TrackStep } from "@/features/metrics/track-step";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, MapPin, Phone, Sparkles } from "lucide-react";
@@ -70,6 +71,7 @@ export default async function PublicBusinessPage({ params }: { params: Promise<{
   const pill = "rounded-full border border-current px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5";
 
   return <main className="pb-24 sm:pb-0 min-h-screen bg-[#F5F8FA]">
+    <TrackStep step="business" slug={business.slug} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
     <header className="border-b border-[#D5E3E6] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><BrandMark compact /><span className="rounded-full bg-[#F5F8FA] px-3 py-1.5 text-xs font-medium text-[#3D6770]">Reserva directa</span></div></header>
     {settings?.announcement && <p className="px-5 py-3 text-center text-sm font-semibold" style={{ background: accent, color: accentText }}>{settings.announcement}</p>}
