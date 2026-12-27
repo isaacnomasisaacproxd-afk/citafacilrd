@@ -231,7 +231,7 @@ main h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; }
 @keyframes orbit { from { transform: perspective(700px) rotateX(58deg) rotateY(0) rotate(0); } to { transform: perspective(700px) rotateX(58deg) rotateY(360deg) rotate(360deg); } }
 body:not(:has(.hm)) main article { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; transition: translate .3s, box-shadow .3s; }
 body:not(:has(.hm)) main article:hover { translate: 0 -5px; }
-@keyframes rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @media (max-width: 760px) { .band::after { width: 170px; height: 170px; right: -50px; top: 90px; opacity: .45; } }
 .auth-dark .logo { color: #F5F8FA !important; }
 .auth-dark::after { width: 220px; height: 220px; top: 3%; right: -30px; }
@@ -258,3 +258,8 @@ main input:user-invalid { border-color: #b42318; animation: shake .35s; }
 .star-picker label:hover { scale: 1.2; }
 .star-picker input:checked ~ span label, .star-picker span:has(input:checked) ~ span label, .star-picker span:has(input:checked) label, .star-picker label:hover, .star-picker span:hover ~ span label { color: #f59e7b; }
 .star-picker span:has(input:focus-visible) label { outline: 2px solid #0f3d47; }
+
+@media (max-width: 760px) {
+  body:not(:has(.hm)) main article, .empty-state, .float-bar { animation-duration: .25s; animation-delay: 0s; }
+  .text-xs { font-size: 13px; }
+}

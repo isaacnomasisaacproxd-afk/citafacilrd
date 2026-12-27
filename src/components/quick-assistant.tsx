@@ -29,7 +29,7 @@ export function QuickAssistant({ title, answers, className = "bottom-5" }: { tit
           </div>
         </section>
       )}
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? "Cerrar asistente" : "Abrir asistente"} className="ml-auto grid size-14 place-items-center rounded-full bg-[#F59E7B] shadow-lg transition hover:scale-110">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? "Cerrar asistente" : "Abrir asistente"} className="ml-auto grid size-12 sm:size-14 place-items-center rounded-full bg-[#F59E7B] shadow-lg transition hover:scale-110">
         {open ? <X size={22} /> : <MessageCircle size={22} />}
       </button>
     </div>

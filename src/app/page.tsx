@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { HomeEffects } from "@/components/home/home-effects";
@@ -37,9 +38,24 @@ async function getBusinesses() {
 const vars = (values: Record<string, string>) => values as React.CSSProperties;
 const words = "Salones · Barberías · Spas · Uñas · Estética · ".repeat(6);
 
-export default async function Home() {
+async function Businesses() {
   const businesses = await getBusinesses();
+  return (
+    <>
+            {businesses.map((business) => (
+              <Link key={business.id} className="biz" href={`/${business.slug}`}>
+                <b>{business.name}</b>
+                {[business.category, business.address].filter(Boolean).join(", ")}
+                <br />
+                <em>Ver servicios y reservar</em>
+              </Link>
+            ))}
+            {businesses.length === 0 && <Link className="biz" href="/negocios"><b>Directorio de negocios</b><em>Ver quién recibe reservas</em></Link>}
+    </>
+  );
+}
 
+export default function Home() {
   return (
     <>
     <div className="hm">
@@ -70,7 +86,7 @@ export default async function Home() {
               <button className="btn" type="submit">Buscar negocio</button>
             </form>
             <p style={{ margin: "18px 0 0", fontSize: 15 }}>
-              ¿Tienes un negocio? <Link href="/registro" style={{ color: "#F59E7B" }}>Crea tu página de reservas</Link>
+              ¿Tienes un negocio? <Link href="/para-negocios" style={{ color: "#F59E7B" }}>Mira cómo te ayudamos</Link>
             </p>
           </div>
         </section>
@@ -106,15 +122,9 @@ export default async function Home() {
             <p style={{ marginTop: 18 }}><Link href="/negocios" style={{ color: "#F59E7B" }}>Buscar negocios</Link></p>
           </div>
           <div style={{ display: "grid", gap: 10 }}>
-            {businesses.map((business) => (
-              <Link key={business.id} className="biz" href={`/${business.slug}`}>
-                <b>{business.name}</b>
-                {[business.category, business.address].filter(Boolean).join(", ")}
-                <br />
-                <em>Ver servicios y reservar</em>
-              </Link>
-            ))}
-            {businesses.length === 0 && <Link className="biz" href="/negocios"><b>Directorio de negocios</b><em>Ver quién recibe reservas</em></Link>}
+            <Suspense fallback={<div className="biz" aria-hidden="true">Cargando negocios…</div>}>
+              <Businesses />
+            </Suspense>
           </div>
         </section>
 

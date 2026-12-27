@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { getLocations } from "@/features/location/data";
 import { average, getReviews } from "@/features/reviews/data";
 import { getMedia } from "@/features/media/data";
 import { Tutorial } from "@/components/tutorial";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ q?: string; categoria?: string }>;
+type SearchParams = Promise<{ q?: string; categoria?: string; ciudad?: string; sector?: string }>;
 
 function cleanTerm(value: string | undefined, max = 60): string {
   return (value ?? "").replace(/[%,()*"'\\_:;<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -31,6 +32,14 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
   const params = await searchParams;
   const term = cleanTerm(params.q);
   const category = cleanTerm(params.categoria, 80);
+  const locations = (await getLocations()) ?? [];
+  const cities = Array.from(new Set(locations.map((item) => item.city))).sort((a, b) => a.localeCompare(b, "es"));
+  const city = cities.includes(params.ciudad ?? "") ? params.ciudad! : "";
+  const sectors = Array.from(new Set(locations.filter((item) => item.city === city && item.sector).map((item) => item.sector!))).sort((a, b) => a.localeCompare(b, "es"));
+  const sector = sectors.includes(params.sector ?? "") ? params.sector! : "";
+  const where = (id: string) => locations.find((item) => item.business_id === id);
+  // Enlace que cambia una categoría sin perder la búsqueda ni la zona.
+  const withCategory = (value: string) => `/negocios?${new URLSearchParams(Object.entries({ q: term, categoria: value, ciudad: city, sector }).filter(([, v]) => v))}`;
   const user = await getCurrentUser();
   const supabase = await createClient();
 
@@ -45,6 +54,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
     query = query.or(`name.ilike.${pattern},category.ilike.${pattern},tagline.ilike.${pattern},address.ilike.${pattern},description.ilike.${pattern}`);
   }
   if (category) query = query.eq("category", category);
+  if (city) query = query.in("id", locations.filter((item) => item.city === city && (!sector || item.sector === sector)).map((item) => item.business_id));
   const { data: businesses } = await query;
 
   const { data: categoryRows } = await supabase.from("businesses").select("category").eq("status", "active").limit(300);
@@ -67,7 +77,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
             <ButtonLink href="/cuenta">Mi cuenta</ButtonLink>
           ) : (
             <>
-              <Link href="/login" className="px-3 py-2 text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Iniciar sesión</Link>
+              <Link href="/login" className="whitespace-nowrap px-2 py-2 text-sm font-semibold text-[#0F3D47] hover:text-[#0F3D47]">Iniciar sesión</Link>
               <ButtonLink href="/registro?tipo=cliente">Registrarme</ButtonLink>
             </>
           )}
@@ -77,20 +87,22 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-4 pt-6 sm:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3D6770]">Explorar</p>
         <h1 className="mt-3 max-w-2xl text-5xl leading-none [font-family:Georgia,serif]">Encuentra dónde reservar tu próxima cita</h1>
-        <form action="/negocios" method="get" className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row" role="search">
+        <form action="/negocios" method="get" className="mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row sm:flex-wrap" role="search">
           {category && <input type="hidden" name="categoria" value={category} />}
-          <label className="relative flex-1">
+          <label className="relative min-w-60 flex-1">
             <span className="sr-only">Buscar negocios</span>
             <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3D6770]" />
             <input name="q" defaultValue={term} maxLength={60} placeholder="Nombre, tipo de servicio o dirección" className="min-h-12 w-full rounded-xl border border-[#D5E3E6] bg-white pl-10 pr-3 text-sm text-[#0F3D47]" />
           </label>
+          {cities.length > 0 && <select name="ciudad" defaultValue={city} aria-label="Ciudad" className="min-h-12 rounded-xl border border-[#D5E3E6] bg-white px-3 text-sm text-[#0F3D47]"><option value="">Todas las ciudades</option>{cities.map((item) => <option key={item}>{item}</option>)}</select>}
+          {sectors.length > 0 && <select key={city} name="sector" defaultValue={sector} aria-label="Sector" className="min-h-12 rounded-xl border border-[#D5E3E6] bg-white px-3 text-sm text-[#0F3D47]"><option value="">Todos los sectores</option>{sectors.map((item) => <option key={item}>{item}</option>)}</select>}
           <button type="submit" className="button-primary min-h-12 justify-center !bg-[#F59E7B] !text-[#0F3D47]">Buscar</button>
         </form>
         {categories.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2" aria-label="Categorías">
-            <Link href={term ? `/negocios?q=${encodeURIComponent(term)}` : "/negocios"} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>Todos</Link>
+            <Link href={withCategory("")} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!category ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>Todos</Link>
             {categories.map((item) => (
-              <Link key={item} href={`/negocios?categoria=${encodeURIComponent(item)}${term ? `&q=${encodeURIComponent(term)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>{item}</Link>
+              <Link key={item} href={withCategory(item)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item ? "border-[#0F3D47] bg-[#0F3D47] text-[#F5F8FA]" : "border-[#D5E3E6] bg-white text-[#3D6770]"}`}>{item}</Link>
             ))}
           </nav>
         )}
@@ -100,7 +112,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
 
       <section className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-8 sm:px-8" aria-live="polite">
         <p className="mb-4 text-sm text-[#3D6770]">{list.length === 0 ? "Sin resultados" : list.length === 1 ? "1 negocio" : `${list.length} negocios`}{term ? ` para “${term}”` : ""}</p>
-        {(term || category) && <p className="-mt-2 mb-4"><Link href="/negocios" className="text-sm font-semibold underline">Limpiar búsqueda</Link></p>}
+        {(term || category || city) && <p className="-mt-2 mb-4"><Link href="/negocios" className="text-sm font-semibold underline">Limpiar búsqueda</Link></p>}
         {list.length === 0 ? (
           <div className="empty-state rounded-3xl border border-dashed border-[#D5E3E6] bg-white/60 px-6 py-12 text-center">
             <p className="font-semibold">No encontramos negocios con esa búsqueda.</p>
@@ -121,6 +133,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
                 </div>
                 {rating(business.id).length > 0 && <p className="mt-3 text-sm font-semibold"><span className="text-[#c9653f]">★</span> {average(rating(business.id))} <span className="font-normal text-[#4D737C]">({rating(business.id).length})</span></p>}
                 {(business.tagline || business.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#3D6770]">{business.tagline || business.description}</p>}
+                {where(business.id) && <p className="mt-3 text-xs font-semibold text-[#0F3D47]">{[where(business.id)!.sector, where(business.id)!.city].filter(Boolean).join(", ")}</p>}
                 {business.address && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#3D6770]"><MapPin size={14} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{business.address}</span></p>}
                 <ButtonLink href={`/${business.slug}`} className="mt-5 w-full">Ver servicios y reservar</ButtonLink>
               </article>

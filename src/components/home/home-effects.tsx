@@ -72,8 +72,8 @@ if(!calm.matches){g.rotation.y+=(mx*.6-.2+scrollY*.0016-g.rotation.y)*.05;g.posi
 
 if(!calm.matches){
 const fx=[...root.querySelectorAll('.facts>*,.sheet>*,.row>*,.card span,.steps li,.demo>*,h2.t,footer>*')];
-fx.forEach((el,i)=>{el.classList.add('fx');el.style.setProperty('--dx',(i%2?30:-30)+'px');el.style.transitionDelay=(i%4)*.09+'s'});
-const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.1});fx.forEach(el=>see.observe(el));
+fx.forEach((el,i)=>{el.classList.add('fx');el.style.setProperty('--dx',(i%2?30:-30)+'px');el.style.transitionDelay=(window.innerWidth<761?0:(i%4)*.06)+'s'});
+const see=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');see.unobserve(e.target)}}),{rootMargin:'0px 0px 10% 0px'});fx.forEach(el=>see.observe(el));
 const glow=document.createElement('div');glow.className='glow';root.append(glow);
 let wait=false;const move=()=>{wait=false;const h=innerHeight;
 root.querySelectorAll('.pic').forEach((p,i)=>{const r=p.getBoundingClientRect(),k=(r.top+r.height/2-h/2)/h;p.style.setProperty('--gx',50+k*(i%2?-90:90)+'%');if(innerWidth>760)p.style.translate='0 '+k*-24+'px';else p.style.scale=1-Math.min(Math.abs(k),1)*.07});

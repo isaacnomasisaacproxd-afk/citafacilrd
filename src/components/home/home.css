@@ -136,3 +136,21 @@
 .hm .logo small{color:#F59E7B}
 body:has(.hm) .legal-footer{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 :where(.hm) .tile[hidden]{display:none}
+
+@media(max-width:760px){
+.hm .fx,.hm .rv{filter:none;transition:opacity .25s,translate .3s;translate:0 14px}
+.hm .fx.on,.hm .rv.on{translate:0 0}
+.hm .hin{animation:none}
+.hm .hx h1 span{animation:none}
+.hm .pic:after{backdrop-filter:none}
+.hm .top nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+.hm .top .go{font-size:15px;min-height:44px;display:flex;align-items:center}
+.hm .dock{gap:2px}
+.hm .dock a{font-size:14px;padding:0 9px}
+.hm .dock a[href="#"]{display:none}
+.hm .row small,.hm footer{font-size:15px}
+.hm .row p,.hm .facts>div,.hm .steps li{font-size:17px}
+.hm .card span,.hm .hx p a{font-size:15px}
+.hm .btn,.hm .cta,.hm .opts button,.hm nav.f button{min-height:46px}
+}
+@media(max-width:760px){.hm .card .fx{opacity:1;translate:none;transition:none}}
