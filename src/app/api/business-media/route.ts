@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { mediaDb } from "@/features/media/data";
+import { enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { requireBusinessManager } from "@/lib/auth/guards";
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -28,6 +29,8 @@ function detect(bytes: Uint8Array) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforceApiRateLimit(request, "business_media", 30, 60 * 60);
+  if (limited?.status === 429) return limited;
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES + 64 * 1024) return reply("La foto es demasiado grande.", 413);
 
   const form = await request.formData().catch(() => null);
